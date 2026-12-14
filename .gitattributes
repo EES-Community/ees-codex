@@ -1,6 +1,9 @@
 *.md text eol=lf
 *.json text eol=lf
 *.pdf binary
+# Preserve the canonical EES catalog byte-for-byte. Its SHA-256 is published in
+# update/latest.json and must therefore match the bytes served by GitHub Raw.
+catalog/EES_Tool_Metadata.json binary -eol
 # Preserve supplied distributions byte-for-byte across Windows and Linux.
 plugins/ees/skills/ees/assets/** -text
 # The canonical metadata uses its owner-maintained byte representation, including

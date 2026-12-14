@@ -23,6 +23,11 @@ Assert-True ($resolvedScratchRoot.StartsWith($resolvedTempRoot, [StringCompariso
 try {
     Assert-True (Test-Path -LiteralPath $canonicalCatalog -PathType Leaf) 'The canonical GitHub catalog is missing.'
     Assert-True ((Get-FileHash -LiteralPath $canonicalCatalog -Algorithm SHA256).Hash -eq [string]$releaseManifest.catalog.sha256) 'The canonical GitHub catalog does not match the release manifest.'
+    $rawCatalogObject = (& git -C $repositoryRoot hash-object --no-filters -- $canonicalCatalog).Trim()
+    Assert-True ($LASTEXITCODE -eq 0) 'Unable to hash the canonical catalog without Git filters.'
+    $filteredCatalogObject = (& git -C $repositoryRoot hash-object --path='catalog/EES_Tool_Metadata.json' -- $canonicalCatalog).Trim()
+    Assert-True ($LASTEXITCODE -eq 0) 'Unable to hash the canonical catalog with its Git attributes.'
+    Assert-True ($rawCatalogObject -eq $filteredCatalogObject) 'Git attributes would change the canonical catalog bytes and invalidate the published SHA-256.'
 
     $publisherTokens = $null
     $publisherParseErrors = $null
