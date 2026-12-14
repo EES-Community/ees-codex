@@ -30,6 +30,10 @@ try {
     Assert-True ([string]$releaseManifest.launcher_version -eq $expectedVersion) 'The release manifest launcher version is not coordinated.'
     Assert-True ([string]$releaseManifest.skill_version -eq $expectedVersion) 'The release manifest skill version is not coordinated.'
     Assert-True ([string]$releaseManifest.update_url -eq 'https://github.com/EES-Community/ees-codex') 'The release manifest update URL is unexpected.'
+    Assert-True ($releaseManifest.catalog.schema_version -eq 1) 'The release manifest does not publish catalog schema 1.'
+    Assert-True ([string]$releaseManifest.catalog.sha256 -match '^[0-9A-F]{64}$') 'The release manifest catalog hash is invalid.'
+    Assert-True ([string]$releaseManifest.catalog.url -eq 'https://raw.githubusercontent.com/EES-Community/ees-codex/main/catalog/EES_Tool_Metadata.json') 'The release manifest catalog URL is unexpected.'
+    Assert-True ([int]$releaseManifest.catalog.routine_count -gt 0) 'The release manifest catalog routine count is invalid.'
 
     $helperPaths = @(
         $skillHelper,
@@ -59,6 +63,29 @@ try {
         -ForceRefresh
     Assert-True ($current.checked -and -not $current.update_available) 'Current launcher and skill versions incorrectly reported an update.'
     Assert-True ($current.launcher.comparison -eq 'current' -and $current.skill.comparison -eq 'current') 'Current versions were not compared as equal.'
+    Assert-True ($current.catalog.comparison -eq 'not-installed-or-unknown') 'An unspecified installed catalog was not reported explicitly.'
+
+    $currentCatalog = & $skillHelper `
+        -InstalledLauncherVersion $expectedVersion `
+        -InstalledSkillVersion $expectedVersion `
+        -InstalledCatalogSha256 ([string]$releaseManifest.catalog.sha256) `
+        -ManifestPath $releaseManifestPath `
+        -CachePath (Join-Path $scratchRoot 'current-catalog-cache.json') `
+        -ForceRefresh
+    Assert-True (-not $currentCatalog.update_available -and $currentCatalog.catalog.comparison -eq 'current') 'The current catalog hash incorrectly reported an update.'
+    $reportedSourceTime = [DateTimeOffset]::Parse([string]$currentCatalog.catalog.source_last_write_utc).UtcDateTime
+    $expectedSourceTime = (Get-Item -LiteralPath (Join-Path $repositoryRoot 'catalog\EES_Tool_Metadata.json')).LastWriteTimeUtc
+    Assert-True ([Math]::Abs(($reportedSourceTime - $expectedSourceTime).TotalSeconds) -lt 1) 'The catalog source timestamp changed during manifest parsing.'
+
+    $olderCatalog = & $skillHelper `
+        -InstalledLauncherVersion $expectedVersion `
+        -InstalledSkillVersion $expectedVersion `
+        -InstalledCatalogSha256 ('0' * 64) `
+        -ManifestPath $releaseManifestPath `
+        -CachePath (Join-Path $scratchRoot 'older-catalog-cache.json') `
+        -ForceRefresh
+    Assert-True ($olderCatalog.update_available -and $olderCatalog.catalog.update_available) 'A different installed catalog hash did not report an update.'
+    Assert-True ([string]$olderCatalog.message -match 'EES routine catalog') 'The catalog update message is not readable.'
 
     $older = & $skillHelper `
         -InstalledLauncherVersion '0.6.0-beta' `
@@ -67,12 +94,12 @@ try {
         -CachePath (Join-Path $scratchRoot 'older-cache.json') `
         -ForceRefresh
     Assert-True ($older.update_available -and $older.launcher.update_available -and $older.skill.update_available) 'Older coordinated versions did not report an update.'
-    Assert-True ([string]$older.message -match 'launcher 0\.6\.0-beta to 0\.7\.0-beta') 'The launcher update message is not readable.'
-    Assert-True ([string]$older.message -match 'skill 0\.6\.0-beta to 0\.7\.0-beta') 'The skill update message is not readable.'
+    Assert-True ([string]$older.message -match 'launcher 0\.6\.0-beta to 0\.8\.0-beta') 'The launcher update message is not readable.'
+    Assert-True ([string]$older.message -match 'skill 0\.6\.0-beta to 0\.8\.0-beta') 'The skill update message is not readable.'
 
     $prerelease = & $skillHelper `
-        -InstalledLauncherVersion '0.7.0-alpha.2' `
-        -InstalledSkillVersion '0.7.0' `
+        -InstalledLauncherVersion '0.8.0-alpha.2' `
+        -InstalledSkillVersion '0.8.0' `
         -ManifestPath $releaseManifestPath `
         -CachePath (Join-Path $scratchRoot 'prerelease-cache.json') `
         -ForceRefresh
@@ -89,7 +116,7 @@ try {
     $badManifestPath = Join-Path $scratchRoot 'bad-manifest.json'
     [System.IO.File]::WriteAllText(
         $badManifestPath,
-        '{"schema_version":1,"launcher_version":"not-a-version","skill_version":"0.7.0-beta","update_url":"https://example.com"}',
+        '{"schema_version":1,"launcher_version":"not-a-version","skill_version":"0.8.0-beta","update_url":"https://example.com"}',
         (New-Object System.Text.UTF8Encoding($false))
     )
     $invalid = & $skillHelper `
@@ -100,10 +127,19 @@ try {
         -ForceRefresh
     Assert-True (-not $invalid.checked -and -not $invalid.update_available -and $invalid.reason -eq 'manifest-unavailable') 'An invalid or untrusted manifest was not rejected safely.'
 
+    $untrustedCatalogManifestPath = Join-Path $scratchRoot 'untrusted-catalog-manifest.json'
+    [System.IO.File]::WriteAllText(
+        $untrustedCatalogManifestPath,
+        ('{"schema_version":1,"launcher_version":"' + $expectedVersion + '","skill_version":"' + $expectedVersion + '","update_url":"https://github.com/EES-Community/ees-codex","catalog":{"schema_version":1,"sha256":"' + ('0' * 64) + '","url":"https://example.com/EES_Tool_Metadata.json","published_utc":"2026-01-01T00:00:00Z","source_last_write_utc":"2026-01-01T00:00:00Z","routine_count":1}}'),
+        (New-Object System.Text.UTF8Encoding($false))
+    )
+    $untrustedCatalog = & $skillHelper -InstalledLauncherVersion $expectedVersion -InstalledSkillVersion $expectedVersion -ManifestPath $untrustedCatalogManifestPath -CachePath (Join-Path $scratchRoot 'untrusted-catalog-cache.json') -ForceRefresh
+    Assert-True (-not $untrustedCatalog.checked -and $untrustedCatalog.reason -eq 'manifest-unavailable') 'An untrusted catalog URL was not rejected.'
+
     $untrustedManifestPath = Join-Path $scratchRoot 'untrusted-manifest.json'
     [System.IO.File]::WriteAllText(
         $untrustedManifestPath,
-        '{"schema_version":1,"launcher_version":"0.7.0-beta","skill_version":"0.7.0-beta","update_url":"https://github.com/EES-Community/ees-codex-untrusted"}',
+        '{"schema_version":1,"launcher_version":"0.8.0-beta","skill_version":"0.8.0-beta","update_url":"https://github.com/EES-Community/ees-codex-untrusted"}',
         (New-Object System.Text.UTF8Encoding($false))
     )
     $untrusted = & $skillHelper `
@@ -123,6 +159,7 @@ try {
             update_manifest_url = 'https://raw.githubusercontent.com/EES-Community/ees-codex/main/update/latest.json'
             update_url = 'https://github.com/EES-Community/ees-codex'
             update_check_interval_hours = 24
+            catalog_path = Join-Path $repositoryRoot 'catalog\EES_Tool_Metadata.json'
         } | ConvertTo-Json),
         (New-Object System.Text.UTF8Encoding($false))
     )

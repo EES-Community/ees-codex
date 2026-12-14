@@ -4,11 +4,22 @@ The package contains an exact release snapshot of the owner-maintained `EES_Tool
 
 ## Current snapshot
 
-The packaged schema-version 1 file contains 813 routine rows, 353 categories, 1,673 routine-category relationships, 1,586 keywords, 1,184 signatures, and 7,524 parameter rows. Its SHA-256 is `A87F0FD43C68E514C824BA57BD69643D78BC10889137F3D21B086A8BCC8C40C4`.
+The packaged schema-version 1 file contains 816 routine rows, 353 categories, 1,676 routine-category relationships, 1,586 keywords, 1,186 signatures, and 7,538 parameter rows. Its SHA-256 is `E9E3BF6B693E03CE1FAFAC31E897BE68AD8854B53F8ABF2CCEA58E4B891B9119`.
 
-The helper exposes 814 searchable routine views because the canonical file has one fouling-factor signature, category, and parameter set without a corresponding `Routines` row. It derives a clearly marked `signature_only` view from those same JSON rows at read time. It also resolves the file's two prefixed category links and shared parameter sets for `Notch_Sensitivity` and `gear_Lewis_factor`. These are in-memory relationship repairs only; they do not modify the source file or merge another catalog.
+The helper exposes the same 816 routines as searchable views; the current snapshot has no signature-only routines. Any in-memory relationship normalization performed by the helper does not modify the source file or merge another catalog.
 
-`Get-EES-Catalog-Info.ps1` reports the packaged path, hash, timestamp, schema version, and row counts. The file beside the selected 64-bit EES executable is read only to calculate `installed_metadata_match`; it is never a fallback catalog and its contents are never added to search results. That flag is discovery evidence, not proof that every supporting library dependency will compile.
+`Get-EES-Catalog-Info.ps1` reports the packaged path, hash, timestamp, schema version, and row counts. A development or specially prepared EES installation may also have `EES_Tool_Metadata.json` beside its executable; a typical customer installation does not. When present, that file is read only to calculate `installed_metadata_match`. It is never a fallback catalog and its contents are never added to search results. That flag is discovery evidence, not proof that every supporting library dependency will compile.
+
+## Catalog updates
+
+The trusted repository update manifest publishes the latest catalog SHA-256, source timestamp, download URL, and routine count. Ordinary launcher and skill update checks compare that SHA-256 with the actual installed catalog and report a difference without changing files. To check or update explicitly:
+
+```powershell
+& "$env:LOCALAPPDATA\EES-Codex-Launcher-64bit\Update-EES-Catalog.ps1" -CheckOnly
+& "$env:LOCALAPPDATA\EES-Codex-Launcher-64bit\Update-EES-Catalog.ps1"
+```
+
+The second command asks for confirmation, downloads only from the approved EES-Community GitHub location, verifies the trusted SHA-256 and JSON schema, and retains the prior file as `EES_Tool_Metadata.previous.json`. It never updates silently during an EES calculation.
 
 ## Compact and full output
 

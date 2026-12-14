@@ -169,7 +169,7 @@ try {
         throw "EES ran, but the expected Q_dot = 200 kW result was not found in $output"
     }
     if ([string]$config.version -ne [string]$config.coordinated_plugin_version -or
-        $config.launcher_api_level -ne 4 -or
+        $config.launcher_api_level -ne 5 -or
         @($config.capabilities.catalog_detail_modes) -notcontains 'Compact' -or
         @($config.capabilities.result_detail_modes) -notcontains 'Compact' -or
         @($config.capabilities.result_selectors) -notcontains 'Pattern' -or
@@ -180,9 +180,10 @@ try {
         @($config.capabilities.artifact_input_directives) -notcontains 'Import' -or
         @($config.capabilities.artifact_output_directives) -notcontains 'ExportPlot' -or
         $config.capabilities.thermodynamic_reference_directive -ne $true -or
+        $config.capabilities.catalog_updates -ne $true -or
         [string]$config.ees_message_capture_minimum_ees_version -ne '12.358' -or
         [string]$config.ees_message_capture_minimum_file_version -ne '12.3.5.8') {
-        throw 'The launcher configuration does not advertise the expected API level, compact modes, diagnostics, run modes, and validated artifacts.'
+        throw 'The launcher configuration does not advertise the expected API level, compact modes, diagnostics, run modes, validated artifacts, and catalog updates.'
     }
     $resultHelper = Join-Path $config.install_directory 'Get-EES-Result.ps1'
     $compactResult = & $resultHelper `
@@ -216,12 +217,12 @@ try {
     $catalogInfo = & (Join-Path $config.install_directory 'Get-EES-Catalog-Info.ps1') -EesPath $config.ees_path | ConvertFrom-Json
     if ($catalogInfo.catalog_name -ne 'EES_Tool_Metadata.json' -or
         $catalogInfo.catalog_schema_version -ne 1 -or
-        $catalogInfo.catalog_sha256 -ne 'A87F0FD43C68E514C824BA57BD69643D78BC10889137F3D21B086A8BCC8C40C4' -or
-        $catalogInfo.row_counts.routines -ne 813 -or
-        $catalogInfo.searchable_routines -ne 814 -or
-        $catalogInfo.signature_only_routines -ne 1 -or
-        $catalogInfo.row_counts.signatures -ne 1184 -or
-        $catalogInfo.row_counts.parameters -ne 7524) {
+        $catalogInfo.catalog_sha256 -ne 'E9E3BF6B693E03CE1FAFAC31E897BE68AD8854B53F8ABF2CCEA58E4B891B9119' -or
+        $catalogInfo.row_counts.routines -ne 816 -or
+        $catalogInfo.searchable_routines -ne 816 -or
+        $catalogInfo.signature_only_routines -ne 0 -or
+        $catalogInfo.row_counts.signatures -ne 1186 -or
+        $catalogInfo.row_counts.parameters -ne 7538) {
         throw 'The current packaged EES_Tool_Metadata.json catalog was not loaded correctly.'
     }
     $catalogSearch = & (Join-Path $config.install_directory 'Search-EES-Library.ps1') -Query 'compressor constant efficiency' -Limit 3 -Detail Compact -EesPath $config.ees_path | ConvertFrom-Json
@@ -267,11 +268,11 @@ try {
     if (@($impingingDetail.routine.categories | Where-Object { $_.category_id -in @('Imp. Jets Nondimensional Char.', 'Impinging Jets') }).Count -ne 2) {
         throw 'Canonical routine-ID normalization did not preserve both Impinging_Jet_SRN_ND categories.'
     }
-    $ammoniaDetail = & (Join-Path $config.install_directory 'Get-EES-Routine.ps1') -RoutineID "FoulingFactor('Ammonia liquid oil bearing')" -Detail Full -EesPath $config.ees_path | ConvertFrom-Json
-    if ($ammoniaDetail.routine.metadata_record_type -ne 'signature_only' -or
+    $ammoniaDetail = & (Join-Path $config.install_directory 'Get-EES-Routine.ps1') -RoutineID "FoulingFactor('Ammonia liquid(oil bearing)')" -Detail Full -EesPath $config.ees_path | ConvertFrom-Json
+    if ($ammoniaDetail.routine.metadata_record_type -ne 'routine' -or
         @($ammoniaDetail.routine.signatures).Count -ne 1 -or
         @($ammoniaDetail.routine.signatures[0].parameters).Count -ne 1) {
-        throw 'The signature-only ammonia fouling-factor entry was not preserved as a searchable routine view.'
+        throw 'The ammonia oil-bearing fouling-factor entry was not preserved as a searchable routine view.'
     }
 
     $libraryAutoloadResult = $null

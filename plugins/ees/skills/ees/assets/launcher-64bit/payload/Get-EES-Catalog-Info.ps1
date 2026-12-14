@@ -7,6 +7,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'EES-Catalog.Common.ps1')
 
 $context = Get-EesCatalogContext -RequestedEesPath $EesPath
+$catalogUpdateStatus = Get-EesCatalogUpdateStatus
+Write-EesCatalogUpdateNotice -Status $catalogUpdateStatus
 $catalog = $context.Catalog
 
 [ordered]@{
@@ -32,5 +34,6 @@ $catalog = $context.Catalog
     installed_metadata_routines = $context.InstalledRoutineCount
     installed_metadata_error = $context.InstalledMetadataError
     userlib_path = $context.UserlibPath
+    catalog_update = if ($null -ne $catalogUpdateStatus) { $catalogUpdateStatus.catalog } else { $null }
     note = 'The packaged EES_Tool_Metadata.json is the sole catalog source. The selected installation metadata is compared only for installed_metadata_match and is never merged.'
 } | ConvertTo-Json -Depth 6

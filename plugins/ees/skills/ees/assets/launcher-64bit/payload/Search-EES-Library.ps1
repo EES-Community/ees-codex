@@ -20,6 +20,8 @@ if ([string]::IsNullOrWhiteSpace($Query)) {
 }
 
 $context = Get-EesCatalogContext -RequestedEesPath $EesPath
+$catalogUpdateStatus = Get-EesCatalogUpdateStatus
+Write-EesCatalogUpdateNotice -Status $catalogUpdateStatus
 $catalog = $context.Catalog
 $queryLower = $Query.Trim().ToLowerInvariant()
 $tokens = @($queryLower -split '\s+' | Where-Object { $_.Length -ge 2 } | Select-Object -Unique)
@@ -141,6 +143,7 @@ else {
         installed_metadata_error = $context.InstalledMetadataError
         userlib_path = $context.UserlibPath
         userlib_available = Test-Path -LiteralPath $context.UserlibPath -PathType Container
+        catalog_update = if ($null -ne $catalogUpdateStatus) { $catalogUpdateStatus.catalog } else { $null }
         note = 'EES_Tool_Metadata.json is the sole search source. installed_metadata_match only reports whether the selected EES installation metadata lists the routine; compile-test the selected signature and units.'
         results = $selected
     } | ConvertTo-Json -Depth 8

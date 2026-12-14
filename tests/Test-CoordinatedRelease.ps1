@@ -25,8 +25,9 @@ $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $pluginManifestPath = Join-Path $repositoryRoot 'plugins\ees\.codex-plugin\plugin.json'
 $pluginManifest = Get-Content -LiteralPath $pluginManifestPath -Raw | ConvertFrom-Json
 $expectedVersion = [string]$pluginManifest.version
-Assert-True ($expectedVersion -eq '0.7.0-beta') 'The plugin manifest does not have the expected coordinated release version.'
+Assert-True ($expectedVersion -eq '0.8.0-beta') 'The plugin manifest does not have the expected coordinated release version.'
 & (Join-Path $PSScriptRoot 'Test-UpdateNotifications.ps1') | Out-Null
+& (Join-Path $PSScriptRoot 'Test-CatalogUpdates.ps1') | Out-Null
 
 $editions = @('launcher-32bit', 'launcher-64bit')
 $helperHashes = New-Object System.Collections.Generic.List[string]
@@ -47,7 +48,7 @@ try {
         Assert-True ([string]$manifest.version -eq $expectedVersion) "$edition manifest version is not coordinated with the plugin."
         Assert-True ([string]$manifest.coordinated_plugin_version -eq $expectedVersion) "$edition does not declare the coordinated plugin version."
         Assert-True ($versionText -eq $expectedVersion) "$edition VERSION.txt is not coordinated with the plugin."
-        Assert-True ([int]$manifest.launcher_api_level -eq 4) "$edition does not declare launcher API level 4."
+        Assert-True ([int]$manifest.launcher_api_level -eq 5) "$edition does not declare launcher API level 5."
         Assert-True ([string]$manifest.ees_message_capture_minimum_ees_version -eq '12.358') "$edition does not declare EES 12.358 as the EES_Msg.txt feature threshold."
         Assert-True ([string]$manifest.ees_message_capture_minimum_file_version -eq '12.3.5.8') "$edition does not declare the corresponding EES_Msg.txt file-version threshold."
         Assert-True (@($manifest.capabilities.catalog_detail_modes) -contains 'Compact') "$edition lacks compact catalog capability."
@@ -60,6 +61,7 @@ try {
         Assert-True (@($manifest.capabilities.artifact_output_directives) -contains 'ExportPlot') "$edition lacks validated plot-export capability."
         Assert-True ($manifest.capabilities.thermodynamic_reference_directive -eq $true) "$edition lacks the thermodynamic reference directive capability."
         Assert-True ($manifest.capabilities.update_notifications -eq $true) "$edition lacks update notifications."
+        Assert-True ($manifest.capabilities.catalog_updates -eq $true) "$edition lacks verified catalog updates."
         Assert-True ([string]$manifest.update.manifest_url -eq 'https://raw.githubusercontent.com/EES-Community/ees-codex/main/update/latest.json') "$edition has an unexpected update manifest URL."
         Assert-True ([string]$manifest.update.update_url -eq 'https://github.com/EES-Community/ees-codex') "$edition has an unexpected update URL."
         Assert-True ([int]$manifest.update.check_interval_hours -eq 24) "$edition does not use the expected update-check interval."
@@ -91,6 +93,12 @@ try {
         $policyHashes.Add((Get-FileHash -LiteralPath $policySource -Algorithm SHA256).Hash)
         $updateHelperSource = Join-Path $assetRoot 'payload\Get-EES-UpdateStatus.ps1'
         $updateHelperHashes.Add((Get-FileHash -LiteralPath $updateHelperSource -Algorithm SHA256).Hash)
+        $catalogUpdateHelperSource = Join-Path $assetRoot 'payload\Update-EES-Catalog.ps1'
+        Assert-True (Test-Path -LiteralPath $catalogUpdateHelperSource -PathType Leaf) "$edition is missing Update-EES-Catalog.ps1."
+        $catalogTokens = $null
+        $catalogParseErrors = $null
+        [void][System.Management.Automation.Language.Parser]::ParseFile($catalogUpdateHelperSource, [ref]$catalogTokens, [ref]$catalogParseErrors)
+        Assert-True (@($catalogParseErrors).Count -eq 0) "$edition catalog update helper did not parse."
         . $policySource
         $acceptedPolicy = Assert-EesProgramPolicy `
             -Text (@(
@@ -172,12 +180,13 @@ try {
         New-Item -ItemType Directory -Path $installRoot -Force | Out-Null
         Copy-Item -LiteralPath $helperSource -Destination (Join-Path $installRoot 'Get-EES-Result.ps1')
         Copy-Item -LiteralPath $updateHelperSource -Destination (Join-Path $installRoot 'Get-EES-UpdateStatus.ps1')
+        Copy-Item -LiteralPath $catalogUpdateHelperSource -Destination (Join-Path $installRoot 'Update-EES-Catalog.ps1')
         Copy-Item -LiteralPath (Join-Path $fixtureRoot 'water-heating-result.txt') -Destination $resultRoot
         Copy-Item -LiteralPath (Join-Path $fixtureRoot 'cycle-result.txt') -Destination $resultRoot
         Copy-Item -LiteralPath (Join-Path $fixtureRoot 'malformed-result.txt') -Destination $resultRoot
         $config = [ordered]@{
             version = $expectedVersion
-            launcher_api_level = 4
+            launcher_api_level = 5
             install_directory = $installRoot
             workspace_root = $workspaceRoot
             ees_message_capture_enabled_at_install = $true
@@ -193,11 +202,13 @@ try {
                 artifact_output_directives = @('Export', 'ExportText', 'ExportPlot', 'SaveLookup', 'SaveTable', 'SaveVarInfo')
                 thermodynamic_reference_directive = $true
                 update_notifications = $true
+                catalog_updates = $true
             }
             update_check_enabled = $true
             update_manifest_url = 'https://raw.githubusercontent.com/EES-Community/ees-codex/main/update/latest.json'
             update_url = 'https://github.com/EES-Community/ees-codex'
             update_check_interval_hours = 24
+            catalog_path = Join-Path $assetRoot 'payload\catalog\EES_Tool_Metadata.json'
         }
         [System.IO.File]::WriteAllText(
             (Join-Path $installRoot 'config.json'),
@@ -216,6 +227,7 @@ try {
         Assert-True ($resolvedCapabilities.validated_artifact_manifest_capable) "$edition did not report validated artifact support."
         Assert-True ($resolvedCapabilities.thermodynamic_reference_directive_capable) "$edition did not report thermodynamic reference support."
         Assert-True ($resolvedCapabilities.update_notifications_capable) "$edition did not report update-notification support."
+        Assert-True ($resolvedCapabilities.catalog_updates_capable) "$edition did not report verified catalog-update support."
         Assert-True (-not $resolvedCapabilities.update_recommended) "$edition recommended an update despite declaring the complete current capability set."
 
         $config.ees_message_capture_enabled_at_install = $false
@@ -337,5 +349,5 @@ finally {
     status = 'success'
     release_version = $expectedVersion
     editions_tested = $editions.Count
-    launcher_api_level = 4
+    launcher_api_level = 5
 }

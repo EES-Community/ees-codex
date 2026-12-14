@@ -60,7 +60,7 @@ If you accepted the recommended launcher location, this command displays the exa
 - Compact or full search of the current packaged `EES_Tool_Metadata.json` as the sole catalog source.
 - Compact exact-name or wildcard extraction from launcher-produced text results, with full-file metadata and diagnostics available on request.
 - Generated configuration declaring the coordinated plugin version, launcher API level, Solve-only run mode, supported catalog/result modes, diagnostics, validated artifact directives, and thermodynamic-reference capability.
-- A notification-only comparison with the current EES-Community release manifest. Successful checks are cached for 24 hours and returned as `update_check`; no update is downloaded or installed automatically.
+- A notification-only comparison with the current EES-Community release and catalog manifest. Successful checks are cached for 24 hours and returned as `update_check`. Launcher and skill updates are never automatic; `Update-EES-Catalog.ps1` asks before installing a hash-verified catalog and retains the previous file.
 - Heat exchanger, water-property, native property-plot, and open Brayton-cycle examples.
 - A repeatable installation test and non-destructive uninstaller.
 
