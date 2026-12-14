@@ -14,6 +14,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'EES-Catalog.Common.ps1')
 
 $context = Get-EesCatalogContext -RequestedEesPath $EesPath
+$catalogUpdateStatus = Get-EesCatalogUpdateStatus
+Write-EesCatalogUpdateNotice -Status $catalogUpdateStatus
 $catalog = $context.Catalog
 $requestedCanonical = ConvertTo-CanonicalRoutineId -RoutineID $RoutineID
 $routine = @($context.SearchableRoutines | Where-Object {
@@ -97,6 +99,7 @@ $signatures = foreach ($signature in $routineSignatures) {
     installed_metadata_path = $context.InstalledMetadataPath
     installed_metadata_readable = $context.InstalledMetadataReadable
     installed_metadata_error = $context.InstalledMetadataError
+    catalog_update = if ($null -ne $catalogUpdateStatus) { $catalogUpdateStatus.catalog } else { $null }
     routine = [ordered]@{
         routine_id = $id
         name = $routine.Name

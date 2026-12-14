@@ -7,6 +7,8 @@ param(
 
     [string]$InstalledSkillVersion,
 
+    [string]$InstalledCatalogSha256,
+
     [string]$ManifestUrl,
 
     [string]$ManifestPath,
@@ -39,6 +41,19 @@ function Get-OptionalProperty {
         return $Object.$Name
     }
     return $null
+}
+
+function ConvertTo-UtcTimestamp {
+    param([Parameter(Mandatory = $true)][object]$Value)
+    if ($Value -is [DateTime]) {
+        return ([DateTimeOffset]$Value).ToUniversalTime()
+    }
+    if ($Value -is [DateTimeOffset]) { return $Value.ToUniversalTime() }
+    return [DateTimeOffset]::Parse(
+        [string]$Value,
+        [Globalization.CultureInfo]::InvariantCulture,
+        [Globalization.DateTimeStyles]::RoundtripKind
+    ).ToUniversalTime()
 }
 
 function ConvertTo-EesCodexVersion {
@@ -132,11 +147,42 @@ function ConvertTo-ValidatedManifest {
         throw 'The update manifest contains an untrusted update URL.'
     }
 
+    $catalog = $null
+    $catalogRecord = Get-OptionalProperty -Object $Manifest -Name 'catalog'
+    if ($null -ne $catalogRecord) {
+        if ([int](Get-OptionalProperty -Object $catalogRecord -Name 'schema_version') -ne 1) {
+            throw 'The catalog update manifest has an unsupported schema version.'
+        }
+        $catalogSha256 = ([string](Get-OptionalProperty -Object $catalogRecord -Name 'sha256')).ToUpperInvariant()
+        if ($catalogSha256 -notmatch '^[0-9A-F]{64}$') {
+            throw 'The catalog update manifest contains an invalid SHA-256 value.'
+        }
+        $catalogUrl = [string](Get-OptionalProperty -Object $catalogRecord -Name 'url')
+        $catalogUri = $null
+        if (-not [Uri]::TryCreate($catalogUrl, [UriKind]::Absolute, [ref]$catalogUri) -or
+            $catalogUri.Scheme -ne 'https' -or
+            $catalogUri.Host -ne 'raw.githubusercontent.com' -or
+            -not $catalogUri.AbsolutePath.StartsWith('/EES-Community/ees-codex/', [StringComparison]::OrdinalIgnoreCase)) {
+            throw 'The catalog update manifest contains an untrusted catalog URL.'
+        }
+        $publishedUtc = ConvertTo-UtcTimestamp -Value (Get-OptionalProperty -Object $catalogRecord -Name 'published_utc')
+        $sourceLastWriteUtc = ConvertTo-UtcTimestamp -Value (Get-OptionalProperty -Object $catalogRecord -Name 'source_last_write_utc')
+        $catalog = [pscustomobject][ordered]@{
+            schema_version = 1
+            sha256 = $catalogSha256
+            url = $catalogUri.AbsoluteUri
+            published_utc = $publishedUtc.ToString('o')
+            source_last_write_utc = $sourceLastWriteUtc.ToString('o')
+            routine_count = [int](Get-OptionalProperty -Object $catalogRecord -Name 'routine_count')
+        }
+    }
+
     [pscustomobject][ordered]@{
         schema_version = 1
         launcher_version = $launcherVersion
         skill_version = $skillVersion
         update_url = $updateUri.AbsoluteUri
+        catalog = $catalog
     }
 }
 
@@ -163,6 +209,39 @@ function New-ComponentStatus {
         latest_version = $LatestVersion
         update_available = $available
         comparison = $comparison
+    }
+}
+
+function New-CatalogStatus {
+    param(
+        [string]$InstalledSha256,
+        [object]$LatestCatalog
+    )
+
+    if ($null -eq $LatestCatalog) {
+        return [pscustomobject][ordered]@{
+            installed_sha256 = if ([string]::IsNullOrWhiteSpace($InstalledSha256)) { $null } else { $InstalledSha256.ToUpperInvariant() }
+            latest_sha256 = $null
+            update_available = $false
+            comparison = 'not-published'
+            url = $null
+            published_utc = $null
+            source_last_write_utc = $null
+            routine_count = $null
+        }
+    }
+
+    $installed = if ([string]::IsNullOrWhiteSpace($InstalledSha256)) { $null } else { $InstalledSha256.ToUpperInvariant() }
+    $available = $null -ne $installed -and $installed -ne [string]$LatestCatalog.sha256
+    [pscustomobject][ordered]@{
+        installed_sha256 = $installed
+        latest_sha256 = [string]$LatestCatalog.sha256
+        update_available = [bool]$available
+        comparison = if ($null -eq $installed) { 'not-installed-or-unknown' } elseif ($available) { 'different' } else { 'current' }
+        url = [string]$LatestCatalog.url
+        published_utc = [string]$LatestCatalog.published_utc
+        source_last_write_utc = [string]$LatestCatalog.source_last_write_utc
+        routine_count = $LatestCatalog.routine_count
     }
 }
 
@@ -194,6 +273,16 @@ function New-UnavailableStatus {
             update_available = $null
             comparison = 'not-checked'
         }
+        catalog = [pscustomobject][ordered]@{
+            installed_sha256 = if ([string]::IsNullOrWhiteSpace($InstalledCatalogSha256)) { $null } else { $InstalledCatalogSha256.ToUpperInvariant() }
+            latest_sha256 = $null
+            update_available = $false
+            comparison = 'not-checked'
+            url = $null
+            published_utc = $null
+            source_last_write_utc = $null
+            routine_count = $null
+        }
     }
 }
 
@@ -214,6 +303,14 @@ if (-not [string]::IsNullOrWhiteSpace($ConfigPath)) {
 
 if ([string]::IsNullOrWhiteSpace($InstalledLauncherVersion) -and $null -ne $config) {
     $InstalledLauncherVersion = [string](Get-OptionalProperty -Object $config -Name 'version')
+}
+if ([string]::IsNullOrWhiteSpace($InstalledCatalogSha256) -and $null -ne $config) {
+    $configuredCatalogPath = [string](Get-OptionalProperty -Object $config -Name 'catalog_path')
+    if (-not [string]::IsNullOrWhiteSpace($configuredCatalogPath) -and
+        (Test-Path -LiteralPath $configuredCatalogPath -PathType Leaf)) {
+        try { $InstalledCatalogSha256 = (Get-FileHash -LiteralPath $configuredCatalogPath -Algorithm SHA256).Hash }
+        catch { $InstalledCatalogSha256 = $null }
+    }
 }
 if ($null -ne $config -and (Get-OptionalProperty -Object $config -Name 'update_check_enabled') -eq $false) {
     return New-UnavailableStatus -Reason 'disabled-by-configuration' -Disabled $true
@@ -317,7 +414,8 @@ if ($null -eq $manifest) {
 
 $launcherStatus = New-ComponentStatus -InstalledVersion $InstalledLauncherVersion -LatestVersion $manifest.launcher_version
 $skillStatus = New-ComponentStatus -InstalledVersion $InstalledSkillVersion -LatestVersion $manifest.skill_version
-$updateAvailable = ($launcherStatus.update_available -eq $true) -or ($skillStatus.update_available -eq $true)
+$catalogStatus = New-CatalogStatus -InstalledSha256 $InstalledCatalogSha256 -LatestCatalog $manifest.catalog
+$updateAvailable = ($launcherStatus.update_available -eq $true) -or ($skillStatus.update_available -eq $true) -or ($catalogStatus.update_available -eq $true)
 $message = $null
 if ($updateAvailable) {
     $updates = New-Object System.Collections.Generic.List[string]
@@ -327,7 +425,10 @@ if ($updateAvailable) {
     if ($skillStatus.update_available -eq $true) {
         $updates.Add("skill $($skillStatus.installed_version) to $($skillStatus.latest_version)")
     }
-    $message = "A newer EES Codex release is available ($($updates -join '; ')). You may want to update it from $($manifest.update_url)"
+    if ($catalogStatus.update_available -eq $true) {
+        $updates.Add("EES routine catalog")
+    }
+    $message = "A newer EES Codex component is available ($($updates -join '; ')). You may want to update it from $($manifest.update_url)"
 }
 
 [pscustomobject][ordered]@{
@@ -342,4 +443,5 @@ if ($updateAvailable) {
     reason = $null
     launcher = $launcherStatus
     skill = $skillStatus
+    catalog = $catalogStatus
 }

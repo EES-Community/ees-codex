@@ -95,6 +95,10 @@ $updateNotificationsCapable = ($null -ne $capabilities -and
     $capabilities.PSObject.Properties.Name -contains 'update_notifications' -and
     $capabilities.update_notifications -eq $true -and
     (Test-Path -LiteralPath (Join-Path $installDirectory 'Get-EES-UpdateStatus.ps1') -PathType Leaf))
+$catalogUpdatesCapable = ($null -ne $capabilities -and
+    $capabilities.PSObject.Properties.Name -contains 'catalog_updates' -and
+    $capabilities.catalog_updates -eq $true -and
+    (Test-Path -LiteralPath (Join-Path $installDirectory 'Update-EES-Catalog.ps1') -PathType Leaf))
 $runCapabilitySource = 'declared'
 if ($runModes.Count -eq 0 -or -not $validatedArtifactsCapable) {
     $runHelper = Join-Path $installDirectory 'Run-EES.ps1'
@@ -146,11 +150,12 @@ elseif ($eesMessageCaptureCapable -and $config.PSObject.Properties.Name -contain
     validated_artifact_manifest_capable = $validatedArtifactsCapable
     thermodynamic_reference_directive_capable = $thermodynamicReferenceCapable
     update_notifications_capable = $updateNotificationsCapable
+    catalog_updates_capable = $catalogUpdatesCapable
     ees_message_capture_capable = $eesMessageCaptureCapable
     use_ees_message_capture = $eesMessageCaptureEnabled
     use_legacy_catalog_fallback = -not $catalogCompact
     use_raw_result_fallback = -not $resultCompact
     update_recommended = -not ($catalogCompact -and $resultCompact -and $eesMessageCaptureCapable -and
         ($runModes -contains 'Solve') -and $validatedArtifactsCapable -and $thermodynamicReferenceCapable -and
-        $updateNotificationsCapable)
+        $updateNotificationsCapable -and $catalogUpdatesCapable)
 } | ConvertTo-Json -Depth 5 -Compress

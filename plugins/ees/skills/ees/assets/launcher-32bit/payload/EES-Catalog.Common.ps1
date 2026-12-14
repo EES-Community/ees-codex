@@ -71,6 +71,25 @@ function Get-EesRequiredLoadDirective {
     return $null
 }
 
+function Get-EesCatalogUpdateStatus {
+    $statusHelper = Join-Path $PSScriptRoot 'Get-EES-UpdateStatus.ps1'
+    $configPath = Join-Path $PSScriptRoot 'config.json'
+    if (-not (Test-Path -LiteralPath $statusHelper -PathType Leaf) -or
+        -not (Test-Path -LiteralPath $configPath -PathType Leaf)) {
+        return $null
+    }
+    try { return (& $statusHelper -ConfigPath $configPath) }
+    catch { return $null }
+}
+
+function Write-EesCatalogUpdateNotice {
+    param([object]$Status)
+    if ($null -ne $Status -and $null -ne $Status.catalog -and $Status.catalog.update_available -eq $true) {
+        $updater = Join-Path $PSScriptRoot 'Update-EES-Catalog.ps1'
+        Write-Warning "A newer EES routine catalog is available. Review and install it with: & '$updater'"
+    }
+}
+
 function Get-InstalledMetadataMatch {
     param(
         [Parameter(Mandatory = $true)]

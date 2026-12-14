@@ -1,18 +1,18 @@
 {
-  "launcher_version": "0.7.0-beta",
+  "launcher_version": "0.8.0-beta",
   "catalog_metadata": {
     "canonical_source": "C:\\EES_Dev - Work\\Userlib\\EES_System\\EES_Tool_Metadata.json",
     "packaged_filename": "EES_Tool_Metadata.json",
-    "source_last_write_utc": "2026-10-07T16:34:55.3479167Z",
-    "source_size_bytes": 3721190,
-    "source_sha256": "A87F0FD43C68E514C824BA57BD69643D78BC10889137F3D21B086A8BCC8C40C4",
+    "source_last_write_utc": "2026-12-14T18:12:10.7538835Z",
+    "source_size_bytes": 3727782,
+    "source_sha256": "E9E3BF6B693E03CE1FAFAC31E897BE68AD8854B53F8ABF2CCEA58E4B891B9119",
     "schema_version": 1,
     "row_counts": {
-      "routines": 813,
+      "routines": 816,
       "categories": 353,
-      "routine_categories": 1673,
-      "signatures": 1184,
-      "parameters": 7524,
+      "routine_categories": 1676,
+      "signatures": 1186,
+      "parameters": 7538,
       "keywords": 1586
     }
   },
@@ -21,13 +21,13 @@
       "archive": "EES-Codex-Launcher-32bit-0.4.0-beta.zip",
       "sha256": "8d375c509f29c1c8d57d60868f8a2fb09ca92a0f14e1322be7565fdb3787b7ee",
       "destination": "plugins/ees/skills/ees/assets/launcher-32bit",
-      "modifications": "Derived from the 0.4.0-beta archive. Run-EES.ps1 hands PowerShell 7 calls to Windows PowerShell 5.1 and uses normal shell-based process startup for EES compatibility. Version 0.7.0-beta uses the current canonical EES_Tool_Metadata.json snapshot as the sole catalog source, provides Compact and Full catalog and result modes, records launcher API level 4 and explicit capabilities in generated configuration, adds validated workspace input/output artifact staging and native EES plot export, permits the non-file $Reference directive, expands the blocked interactive and arbitrary-file directive policy, conditionally clears and snapshots the fixed EES_Msg.txt diagnostic under the EES run lock on EES 12.358 or newer, compares installed launcher and skill versions with a trusted cached release manifest without automatic updating, strengthens installation and release tests, and updates documentation and integrity hashes."
+      "modifications": "Derived from the 0.4.0-beta archive. Run-EES.ps1 hands PowerShell 7 calls to Windows PowerShell 5.1 and uses normal shell-based process startup for EES compatibility. Version 0.8.0-beta uses the current canonical EES_Tool_Metadata.json snapshot as the sole catalog source, provides Compact and Full catalog and result modes, records launcher API level 5 and explicit capabilities in generated configuration, adds validated workspace input/output artifact staging and native EES plot export, permits the non-file $Reference directive, expands the blocked interactive and arbitrary-file directive policy, conditionally clears and snapshots the fixed EES_Msg.txt diagnostic under the EES run lock on EES 12.358 or newer, compares installed launcher, skill, and routine-catalog versions with a trusted cached release manifest, provides an explicit hash-verified catalog updater with confirmation and backup, strengthens installation and release tests, and updates documentation and integrity hashes."
     },
     {
       "archive": "EES-Codex-Launcher-64bit-0.4.0-beta.zip",
       "sha256": "f960980b20a296e56e9be3f9500eb485fd36dcce4c2715de1aef5fbea5c68930",
       "destination": "plugins/ees/skills/ees/assets/launcher-64bit",
-      "modifications": "Derived from the 0.4.0-beta archive. Run-EES.ps1 hands PowerShell 7 calls to Windows PowerShell 5.1 and uses normal shell-based process startup for EES compatibility. Version 0.7.0-beta uses the current canonical EES_Tool_Metadata.json snapshot as the sole catalog source, provides Compact and Full catalog and result modes, records launcher API level 4 and explicit capabilities in generated configuration, adds validated workspace input/output artifact staging and native EES plot export, permits the non-file $Reference directive, expands the blocked interactive and arbitrary-file directive policy, conditionally clears and snapshots the fixed EES_Msg.txt diagnostic under the EES run lock on EES 12.358 or newer, compares installed launcher and skill versions with a trusted cached release manifest without automatic updating, strengthens installation and release tests, and updates documentation and integrity hashes."
+      "modifications": "Derived from the 0.4.0-beta archive. Run-EES.ps1 hands PowerShell 7 calls to Windows PowerShell 5.1 and uses normal shell-based process startup for EES compatibility. Version 0.8.0-beta uses the current canonical EES_Tool_Metadata.json snapshot as the sole catalog source, provides Compact and Full catalog and result modes, records launcher API level 5 and explicit capabilities in generated configuration, adds validated workspace input/output artifact staging and native EES plot export, permits the non-file $Reference directive, expands the blocked interactive and arbitrary-file directive policy, conditionally clears and snapshots the fixed EES_Msg.txt diagnostic under the EES run lock on EES 12.358 or newer, compares installed launcher, skill, and routine-catalog versions with a trusted cached release manifest, provides an explicit hash-verified catalog updater with confirmation and backup, strengthens installation and release tests, and updates documentation and integrity hashes."
     }
   ]
 }

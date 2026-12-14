@@ -241,6 +241,7 @@ try {
             artifact_output_directives = @($manifest.capabilities.artifact_output_directives)
             thermodynamic_reference_directive = [bool]$manifest.capabilities.thermodynamic_reference_directive
             update_notifications = [bool]$manifest.capabilities.update_notifications
+            catalog_updates = [bool]$manifest.capabilities.catalog_updates
         }
         install_directory = $resolvedInstall
         workspace_root = $resolvedWorkspace
@@ -258,11 +259,12 @@ try {
         profile_path = $installation.ProfilePath
         catalog_path = Join-Path $resolvedInstall 'catalog\EES_Tool_Metadata.json'
         catalog_version = 1
-        catalog_sha256 = 'A87F0FD43C68E514C824BA57BD69643D78BC10889137F3D21B086A8BCC8C40C4'
+        catalog_sha256 = 'E9E3BF6B693E03CE1FAFAC31E897BE68AD8854B53F8ABF2CCEA58E4B891B9119'
         update_check_enabled = $true
         update_manifest_url = $updateManifestUri.AbsoluteUri
         update_url = $updateUri.AbsoluteUri
         update_check_interval_hours = $updateIntervalHours
+        catalog_update_enabled = $true
         installed_utc = [DateTime]::UtcNow.ToString('o')
     }
     $configJson = $config | ConvertTo-Json -Depth 5
@@ -276,8 +278,8 @@ try {
     Write-Host "Workspace: $resolvedWorkspace"
     Write-Host "EES:       $($installation.EesPath) ($($installation.Architecture), version $($installation.Version))"
     Write-Host $(if ($eesMessageCaptureEnabled) { 'Messages:  Fresh EES_Msg.txt capture enabled (EES 12.358 or newer)' } else { 'Messages:  EES_Msg.txt capture unavailable; solve/export and window-text fallback remain enabled' })
-    Write-Host 'Catalog:   EES_Tool_Metadata.json (schema 1, 813 routines)'
-    Write-Host "Updates:   Version check enabled (at most once every $updateIntervalHours hours; notification only)"
+    Write-Host 'Catalog:   EES_Tool_Metadata.json (schema 1, 816 routines)'
+    Write-Host "Updates:   Version/catalog check enabled (at most once every $updateIntervalHours hours; catalog replacement requires confirmation)"
 
     if (-not $SkipTest) {
         Write-Host ''
