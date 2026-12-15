@@ -1,14 +1,14 @@
 {
-  "schema_version": 1,
-  "launcher_version": "0.8.0-beta",
-  "skill_version": "0.8.0-beta",
-  "update_url": "https://github.com/EES-Community/ees-codex",
-  "catalog": {
-    "schema_version": 1,
-    "sha256": "E9E3BF6B693E03CE1FAFAC31E897BE68AD8854B53F8ABF2CCEA58E4B891B9119",
-    "url": "https://raw.githubusercontent.com/EES-Community/ees-codex/main/catalog/EES_Tool_Metadata.json",
-    "published_utc": "2026-12-14T20:51:10.8555130+00:00",
-    "source_last_write_utc": "2026-12-14T18:12:10.7538835Z",
-    "routine_count": 816
-  }
+    "schema_version":  1,
+    "launcher_version":  "0.8.0-beta",
+    "skill_version":  "0.8.0-beta",
+    "update_url":  "https://github.com/EES-Community/ees-codex",
+    "catalog":  {
+                    "schema_version":  1,
+                    "sha256":  "E9E3BF6B693E03CE1FAFAC31E897BE68AD8854B53F8ABF2CCEA58E4B891B9119",
+                    "url":  "https://raw.githubusercontent.com/EES-Community/ees-codex/main/catalog/EES_Tool_Metadata.json",
+                    "published_utc":  "2026-12-15T02:13:16.5628761+00:00",
+                    "source_last_write_utc":  "2026-12-14T18:12:10.7538835Z",
+                    "routine_count":  816
+                }
 }
