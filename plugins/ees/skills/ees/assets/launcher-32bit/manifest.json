@@ -1,73 +1,124 @@
 {
-    "product":  "EES-Codex-Launcher",
-    "version":  "0.8.0-beta",
-    "coordinated_plugin_version":  "0.8.0-beta",
-    "launcher_api_level":  5,
-    "platform":  "Windows",
-    "edition":  "32-bit-only",
-    "required_ees_architecture":  "32-bit",
-    "ees_message_capture_minimum_ees_version":  "12.358",
-    "ees_message_capture_minimum_file_version":  "12.3.5.8",
-    "install_folder_name":  "EES-Codex-Launcher-32bit",
-    "workspace_folder_name":  "EES-Codex-Workspace-32bit",
-    "workspace_parent":  "UserProfile",
-    "runtime_dependencies":  [
-                                 "Windows PowerShell 5.1 or PowerShell 7",
-                                 "EES Professional with /AI command-line support"
-                             ],
-    "optional_dependencies":  [
-                                  "ChatGPT desktop app with Codex"
-                              ],
-    "supported_ees_executables":  [
-                                      "C:\\EES32\\ees.exe"
-                                  ],
-    "python_required":  false,
-    "node_required":  false,
-    "capabilities":  {
-                         "catalog_detail_modes":  [
-                                                      "Compact",
-                                                      "Full"
-                                                  ],
-                         "result_detail_modes":  [
-                                                     "Compact",
-                                                     "Full"
-                                                 ],
-                         "result_selectors":  [
-                                                  "Variable",
-                                                  "Pattern"
-                                              ],
-                         "ees_message_capture":  true,
-                         "run_modes":  [
-                                           "Solve"
-                                       ],
-                         "validated_artifact_manifest":  true,
-                         "artifact_input_directives":  [
-                                                           "Import",
-                                                           "ImportText",
-                                                           "OpenLookup"
-                                                       ],
-                         "artifact_output_directives":  [
-                                                            "Export",
-                                                            "ExportText",
-                                                            "ExportPlot",
-                                                            "SaveLookup",
-                                                            "SaveTable",
-                                                            "SaveVarInfo"
-                                                        ],
-                         "thermodynamic_reference_directive":  true,
-                         "update_notifications":  true,
-                         "catalog_updates":  true
-                     },
-    "update":  {
-                   "manifest_url":  "https://raw.githubusercontent.com/EES-Community/ees-codex/main/update/latest.json",
-                   "update_url":  "https://github.com/EES-Community/ees-codex",
-                   "check_interval_hours":  24
-               },
-    "catalog":  {
-                    "name":  "EES_Tool_Metadata.json",
-                    "schema_version":  1,
-                    "routine_count":  816,
-                    "source_sha256":  "E9E3BF6B693E03CE1FAFAC31E897BE68AD8854B53F8ABF2CCEA58E4B891B9119",
-                    "derived_metadata_authorized":  true
-                }
+  "product": "EES-Codex-Launcher",
+  "version": "0.9.0-beta",
+  "coordinated_plugin_version": "0.9.0-beta",
+  "launcher_api_level": 6,
+  "platform": "Windows",
+  "edition": "32-bit-only",
+  "required_ees_architecture": "32-bit",
+  "ees_message_capture_minimum_ees_version": "12.358",
+  "ees_message_capture_minimum_file_version": "12.3.5.8",
+  "install_folder_name": "EES-Codex-Launcher-32bit",
+  "workspace_folder_name": "EES-Codex-Workspace-32bit",
+  "workspace_parent": "UserProfile",
+  "runtime_dependencies": [
+    "Windows PowerShell 5.1 or PowerShell 7",
+    "EES Professional with /AI command-line support"
+  ],
+  "optional_dependencies": [
+    "ChatGPT desktop app with Codex"
+  ],
+  "supported_ees_executables": [
+    "C:\\EES32\\ees.exe"
+  ],
+  "python_required": false,
+  "node_required": false,
+  "capabilities": {
+    "catalog_detail_modes": [
+      "Compact",
+      "Full"
+    ],
+    "result_detail_modes": [
+      "Compact",
+      "Full"
+    ],
+    "result_selectors": [
+      "Variable",
+      "Pattern"
+    ],
+    "ees_message_capture": true,
+    "run_modes": [
+      "Solve"
+    ],
+    "validated_artifact_manifest": true,
+    "artifact_input_directives": [
+      "Import",
+      "ImportText",
+      "OpenLookup"
+    ],
+    "artifact_output_directives": [
+      "Export",
+      "ExportText",
+      "ExportPlot",
+      "SaveLookup",
+      "SaveTable",
+      "SaveVarInfo"
+    ],
+    "thermodynamic_reference_directive": true,
+    "update_notifications": true,
+    "catalog_updates": true,
+    "inline_macros": true,
+    "inline_macro_policy_version": 1,
+    "native_document_output": true,
+    "native_diagram_minimum_file_version": "12.3.7.9",
+    "inline_macro_commands": [
+      "AddDiagramInput",
+      "AddDiagramLine",
+      "AddDiagramOutput",
+      "AddDiagramPicture",
+      "AddDiagramText",
+      "AddPlotLine",
+      "AddPlotText",
+      "Assign",
+      "CalculationTime",
+      "Check",
+      "CompilationTime",
+      "Delay",
+      "DeleteDiagramItem",
+      "Else",
+      "EndIf",
+      "Export",
+      "ExportText",
+      "HideWindow",
+      "If",
+      "LogFileName",
+      "LOOKUP",
+      "Lookup$",
+      "LookupColInfo",
+      "ModifyAxis",
+      "ModifyPlot",
+      "NewLookup",
+      "NewPlot",
+      "NewTable",
+      "Parametric",
+      "Pause",
+      "Repeat",
+      "ResetGuesses",
+      "Save",
+      "SaveArrays",
+      "SaveIntegral",
+      "SaveLookup",
+      "SavePlot",
+      "SaveSolution",
+      "SaveTable",
+      "SaveVarInfo",
+      "ShowWindow",
+      "Until",
+      "UpdateDiagram",
+      "UpdateGuesses",
+      "VarInfo"
+    ]
+  },
+  "update": {
+    "manifest_url": "https://raw.githubusercontent.com/EES-Community/ees-codex/main/update/latest.json",
+    "update_url": "https://github.com/EES-Community/ees-codex",
+    "check_interval_hours": 24
+  },
+  "catalog": {
+    "name": "EES_Tool_Metadata.json",
+    "schema_version": 1,
+    "routine_count": 816,
+    "source_sha256": "E9E3BF6B693E03CE1FAFAC31E897BE68AD8854B53F8ABF2CCEA58E4B891B9119",
+    "derived_metadata_authorized": true
+  }
 }

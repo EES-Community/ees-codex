@@ -77,9 +77,11 @@ The launcher is useful on its own. Follow [Manual PowerShell use](docs/MANUAL-US
 ## Important limitations
 
 - Generated engineering designs require review by a qualified engineer. The launcher verifies software execution, not design fitness or safety.
-- The safe workflow blocks external code, includes, macros, interactive input, and literal or undeclared file paths. Additional inputs and outputs are supported only through the validated artifact manifest and extension policy. The exact built-in EES library whitelist is unchanged.
+- The safe workflow blocks external code, includes, external/named macros, interactive input, and literal or undeclared file paths. Additional inputs and outputs are supported only through the validated artifact manifest and extension policy. The exact built-in EES library whitelist is unchanged.
 - A catalog match is not proof that a routine will execute in every library revision. Codex must perform a small compile test against the installed 32-bit libraries.
 - Close interactive 32-bit EES before a Codex-controlled run. The launcher serializes automated runs and refuses to start while another `ees.exe` process is open.
 - The update check makes a short HTTPS request to `raw.githubusercontent.com` at most once per 24 hours. Set `EES_CODEX_DISABLE_UPDATE_CHECK=1` before a run to disable it for that PowerShell session.
 
 For details, see [Catalog provenance](docs/CATALOG.md), [Troubleshooting](docs/TROUBLESHOOTING.md), and [Security model](docs/SECURITY.md).
+
+API 6 supports reviewed inline macros through `EES-MacroPolicy.cs` and the existing artifact manifest. See the Skill macros/Diagram references and the repository command classification. Native Diagram construction, reopening, repeated-input preservation, named-object replacement and picture retention were verified in both EES editions recorded in the release report. Update an existing launcher only when explicitly requested, preserving its workspace.
