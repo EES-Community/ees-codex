@@ -115,7 +115,7 @@ try {
     $payload = Join-Path $packageRoot 'payload'
     $workspaceTemplate = Join-Path $packageRoot 'workspace-template'
     $versionFile = Join-Path $packageRoot 'VERSION.txt'
-    $requiredPayloadFiles = @('Run-EES.ps1', 'EES-ProgramPolicy.ps1', 'Search-EES-Library.ps1', 'Get-EES-Routine.ps1', 'Get-EES-Result.ps1', 'Get-EES-UpdateStatus.ps1', 'Test-Installation.ps1')
+    $requiredPayloadFiles = @('Run-EES.ps1', 'EES-ProgramPolicy.ps1', 'EES-MacroPolicy.cs', 'Search-EES-Library.ps1', 'Get-EES-Routine.ps1', 'Get-EES-Result.ps1', 'Get-EES-UpdateStatus.ps1', 'Test-Installation.ps1')
     foreach ($requiredPayloadFile in $requiredPayloadFiles) {
         if (-not (Test-Path -LiteralPath (Join-Path $payload $requiredPayloadFile) -PathType Leaf)) {
             throw "The package payload is incomplete ($requiredPayloadFile is missing). Extract the entire ZIP before running Install.cmd."
@@ -242,6 +242,11 @@ try {
             thermodynamic_reference_directive = [bool]$manifest.capabilities.thermodynamic_reference_directive
             update_notifications = [bool]$manifest.capabilities.update_notifications
             catalog_updates = [bool]$manifest.capabilities.catalog_updates
+            inline_macros = [bool]$manifest.capabilities.inline_macros
+            inline_macro_policy_version = [int]$manifest.capabilities.inline_macro_policy_version
+            inline_macro_commands = @($manifest.capabilities.inline_macro_commands)
+            native_document_output = [bool]$manifest.capabilities.native_document_output
+            native_diagram_minimum_file_version = [string]$manifest.capabilities.native_diagram_minimum_file_version
         }
         install_directory = $resolvedInstall
         workspace_root = $resolvedWorkspace
