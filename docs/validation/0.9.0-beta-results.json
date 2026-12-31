@@ -1,0 +1,407 @@
+{
+  "schema_version": 2,
+  "release": "0.9.0-beta",
+  "policy_version": 1,
+  "state": "validated local beta candidate; maintainer review; not published",
+  "base_commit": "4811fabf828206cc0fc38f251593baf03a654fea",
+  "branch": "feature/controlled-macro-support",
+  "checked_utc": "2026-12-31T18:23:41.278675+00:00",
+  "macro_policy_sha256": "68e3cbc790587440f654b07178eadf965e6b1941d4233fee28b8b21ca198b136",
+  "classification": {
+    "names_and_aliases": 165,
+    "categories": {
+      "Permitted with restrictions": 39,
+      "Prohibited": 120,
+      "Permitted": 6
+    }
+  },
+  "code_only_tests": {
+    "Test-InlineMacros": {
+      "status": "PASS",
+      "checks": 170,
+      "editions": [
+        "32bit",
+        "64bit"
+      ]
+    },
+    "Test-MacroPrelaunchRejections": {
+      "status": "PASS",
+      "checks": 22,
+      "native_process_launches": 0
+    },
+    "Test-CoordinatedRelease": {
+      "status": "PASS",
+      "editions": 2,
+      "api_level": 6,
+      "includes": [
+        "Test-UpdateNotifications",
+        "Test-CatalogUpdates",
+        "Test-InlineMacros",
+        "package hashes",
+        "catalog bytes",
+        "artifact/result policy",
+        "legacy and malformed capability fallbacks"
+      ]
+    }
+  },
+  "native_editions": [
+    {
+      "edition": "32bit",
+      "file_version": "12.3.9.0",
+      "installation": {
+        "status": "PASS",
+        "api_level": 6,
+        "profile_autoload_bits_unchanged": true
+      },
+      "full_native_suite": {
+        "evidence": "macro-release-staging-0.9.0/prepared-32bit/workspace/results/native-macro-summary-20261231111902.json",
+        "automated_pass": 4,
+        "automated_manual_review": 1,
+        "fresh_ees_messages": false,
+        "cases": [
+          {
+            "name": "flow",
+            "status": "PASS",
+            "actual": 12,
+            "artifacts": []
+          },
+          {
+            "name": "native",
+            "status": "PASS",
+            "actual": 6,
+            "artifacts": [
+              {
+                "name": "NATIVE",
+                "bytes": 6397
+              }
+            ]
+          },
+          {
+            "name": "lookup-plot",
+            "status": "PASS",
+            "actual": 6,
+            "artifacts": [
+              {
+                "name": "TABLE",
+                "bytes": 27
+              },
+              {
+                "name": "PLOT",
+                "bytes": 170740
+              }
+            ]
+          },
+          {
+            "name": "post-export",
+            "status": "PASS",
+            "actual": 6,
+            "artifacts": [
+              {
+                "name": "AFTER",
+                "bytes": 20
+              },
+              {
+                "name": "TEXT",
+                "bytes": 17
+              },
+              {
+                "name": "VARS",
+                "bytes": 133
+              }
+            ]
+          },
+          {
+            "name": "diagram-api",
+            "status": "REVIEW",
+            "actual": 6,
+            "artifacts": [
+              {
+                "name": "NATIVE",
+                "bytes": 20688
+              }
+            ]
+          }
+        ]
+      },
+      "counterflow": {
+        "status": "PASS",
+        "evidence": "macro-release-staging-0.9.0/prepared-32bit/workspace/results/counterflow_diagram-status.json",
+        "values": {
+          "T_h_in": 360.0,
+          "T_c_in": 290.0,
+          "m_dot_h": 0.6,
+          "m_dot_c": 0.8,
+          "UA": 1.8,
+          "NTU": 0.717703349,
+          "epsilon": 0.440127407,
+          "Q_dot": 77.2687676,
+          "T_h_out": 329.191081,
+          "T_c_out": 313.106689,
+          "energy_residual": 7.10542736e-14,
+          "build_mode": 1.0
+        },
+        "independent_duty_kW": 77.26876763274718,
+        "native_document_bytes": 48165
+      },
+      "lifecycle_picture_fixture": {
+        "status": "PASS, independent native inspection",
+        "evidence": "macro-release-staging-0.9.0/prepared-32bit/workspace/results/native-20261231120539-diagram-api-status.json",
+        "deleted_old_owned_item": true,
+        "deleted_scratch_item": true,
+        "replacement_visible": true,
+        "unrelated_object_retained": true,
+        "copied_native_file_reopened": true,
+        "staged_input_folder_withheld": true,
+        "raster_visible_without_staged_input": true,
+        "program_sha256": "7408aefbcb0ee3664ccea91ab69e036a44e8fbb8feffcb03f0e438e2fae03503"
+      },
+      "native_after_restrictions": [
+        {
+          "command_case": "after-solve",
+          "native_rejected": true,
+          "message": "The Solve command cannot be used in a $RunMacroAfter directive."
+        },
+        {
+          "command_case": "after-minimize",
+          "native_rejected": true,
+          "message": "The Minimize or Maximize command cannot be used in a $RunMacroAfter directive."
+        },
+        {
+          "command_case": "after-uncertainty",
+          "native_rejected": true,
+          "message": "The Uncertainty command cannot be used in a $RunMacroAfter directive."
+        },
+        {
+          "command_case": "after-study",
+          "native_rejected": true,
+          "message": "The SolveTable command cannot be used in a $RunMacroAfter directive."
+        }
+      ],
+      "investigation_validator_restored": true
+    },
+    {
+      "edition": "64bit",
+      "file_version": "12.3.8.1",
+      "installation": {
+        "status": "PASS",
+        "api_level": 6,
+        "profile_autoload_bits_unchanged": true
+      },
+      "full_native_suite": {
+        "evidence": "macro-release-staging-0.9.0/prepared-64bit/workspace/results/native-macro-summary-20261231112228.json",
+        "automated_pass": 4,
+        "automated_manual_review": 1,
+        "fresh_ees_messages": false,
+        "cases": [
+          {
+            "name": "flow",
+            "status": "PASS",
+            "actual": 12,
+            "artifacts": []
+          },
+          {
+            "name": "native",
+            "status": "PASS",
+            "actual": 6,
+            "artifacts": [
+              {
+                "name": "NATIVE",
+                "bytes": 6160
+              }
+            ]
+          },
+          {
+            "name": "lookup-plot",
+            "status": "PASS",
+            "actual": 6,
+            "artifacts": [
+              {
+                "name": "TABLE",
+                "bytes": 27
+              },
+              {
+                "name": "PLOT",
+                "bytes": 170644
+              }
+            ]
+          },
+          {
+            "name": "post-export",
+            "status": "PASS",
+            "actual": 6,
+            "artifacts": [
+              {
+                "name": "AFTER",
+                "bytes": 20
+              },
+              {
+                "name": "TEXT",
+                "bytes": 17
+              },
+              {
+                "name": "VARS",
+                "bytes": 133
+              }
+            ]
+          },
+          {
+            "name": "diagram-api",
+            "status": "REVIEW",
+            "actual": 6,
+            "artifacts": [
+              {
+                "name": "NATIVE",
+                "bytes": 20109
+              }
+            ]
+          }
+        ]
+      },
+      "counterflow": {
+        "status": "PASS",
+        "evidence": "macro-release-staging-0.9.0/prepared-64bit/workspace/results/counterflow_diagram-status.json",
+        "values": {
+          "T_h_in": 360.0,
+          "T_c_in": 290.0,
+          "m_dot_h": 0.6,
+          "m_dot_c": 0.8,
+          "UA": 1.8,
+          "NTU": 0.717703349,
+          "epsilon": 0.440127407,
+          "Q_dot": 77.2687676,
+          "T_h_out": 329.191081,
+          "T_c_out": 313.106689,
+          "energy_residual": 7.10542736e-14,
+          "build_mode": 1.0
+        },
+        "independent_duty_kW": 77.26876763274718,
+        "native_document_bytes": 46632
+      },
+      "lifecycle_picture_fixture": {
+        "status": "PASS, independent native inspection",
+        "evidence": "macro-release-staging-0.9.0/prepared-64bit/workspace/results/native-20261231121121-diagram-api-status.json",
+        "deleted_old_owned_item": true,
+        "deleted_scratch_item": true,
+        "replacement_visible": true,
+        "unrelated_object_retained": true,
+        "copied_native_file_reopened": true,
+        "staged_input_folder_withheld": true,
+        "raster_visible_without_staged_input": true,
+        "program_sha256": "5d24e2e0fd5f32208a325cf32381ecb66aadf2494dfb0c74aeee81b61945c378"
+      },
+      "native_after_restrictions": [
+        {
+          "command_case": "after-solve",
+          "native_rejected": true,
+          "message": "The Solve command cannot be used in a $RunMacroAfter directive."
+        },
+        {
+          "command_case": "after-minimize",
+          "native_rejected": true,
+          "message": "The Minimize or Maximize command cannot be used in a $RunMacroAfter directive."
+        },
+        {
+          "command_case": "after-uncertainty",
+          "native_rejected": true,
+          "message": "The Uncertainty command cannot be used in a $RunMacroAfter directive."
+        },
+        {
+          "command_case": "after-study",
+          "native_rejected": true,
+          "message": "The SolveTable command cannot be used in a $RunMacroAfter directive."
+        }
+      ],
+      "investigation_validator_restored": true
+    }
+  ],
+  "diagram_interaction": {
+    "editions": [
+      {
+        "edition": "32bit",
+        "preserved": "PASS, visual",
+        "edited_K": 365,
+        "input": "T_h_in",
+        "note": "The later UIA read-back expired with the owned process timeout; preserved value and outputs were observed visually.",
+        "rendering": "PASS",
+        "existing_controls_and_schematic": "visually unchanged",
+        "calculations": 2,
+        "displayed_duty_kW": 82.79,
+        "initial_K": 360,
+        "native_reopen": "PASS"
+      },
+      {
+        "edition": "64bit",
+        "preserved": "PASS, UIA read-back 365.0",
+        "edited_K": 365,
+        "input": "T_h_in",
+        "rendering": "PASS",
+        "existing_controls_and_schematic": "visually unchanged",
+        "calculations": 2,
+        "displayed_duty_kW": 82.79,
+        "initial_K": 360,
+        "native_reopen": "PASS"
+      }
+    ],
+    "schema_version": 1,
+    "scope": "One changed input and two calculations per isolated edition. Development toolbar was toggled to Application mode; no source editing, saving, or installed-component modification."
+  },
+  "preservation": {
+    "installed_launcher_and_skill_files_checked": 114,
+    "installed_launcher_and_skill_files_unchanged": true,
+    "ees_preference_whole_hashes_changed": [
+      "EES32/EES.PRF",
+      "EES64/EES.PRF64"
+    ],
+    "direct_preference_edits": false,
+    "whole_preference_file_preservation_claimed": false
+  },
+  "catalog": {
+    "sha256": "E9E3BF6B693E03CE1FAFAC31E897BE68AD8854B53F8ABF2CCEA58E4B891B9119",
+    "routines": 816,
+    "changed": false
+  },
+  "desktop_validation": {
+    "completed": true,
+    "staged_ees_windows_remaining_at_final_inventory": 0,
+    "further_desktop_work_required_for_this_commit": false
+  },
+  "limits": [
+    "Calculation dispatch from inline hooks remains prohibited.",
+    "Picture portability verified on reopen for the declared fixture, not every dependency or build mode.",
+    "Saved equations retain staged build-time paths; closing the Diagram can re-enable build defaults.",
+    "GUI layout and all allowlist option combinations are not exhaustively tested across EES versions/DPI.",
+    "Executable distributable generation is not supported."
+  ],
+  "remote_actions": {
+    "pushed": false,
+    "merged": false,
+    "tagged": false,
+    "published": false,
+    "installed_production_components_replaced": false
+  },
+  "release_archives": {
+    "directory": "research/controlled-macros-0.9.0/release-candidate-20261231T182429Z",
+    "zip_contents_verified_byte_for_byte": true,
+    "packages": [
+      {
+        "file": "EES-Codex-Launcher-32bit-0.9.0-beta.zip",
+        "bytes": 257833,
+        "files": 41,
+        "sha256": "2bad55c66b0f7b77c5fd35e3ca3489895ca9eda0a8e67e0110d255589b9f8dec"
+      },
+      {
+        "file": "EES-Codex-Launcher-64bit-0.9.0-beta.zip",
+        "bytes": 256087,
+        "files": 41,
+        "sha256": "5691141718532dfb8339c6a1f54090a9ab1631e22426c8a997a7bc113151430c"
+      },
+      {
+        "file": "ees-plugin-0.9.0-beta.zip",
+        "bytes": 554975,
+        "files": 97,
+        "sha256": "7221e484e5fab3c33f0e81bbbb0a7d8098660d0298ac9035cf6bcf9cf7cdadf7"
+      }
+    ]
+  },
+  "scope": "Historical development validation before subsequent installation and GitHub publication."
+}
