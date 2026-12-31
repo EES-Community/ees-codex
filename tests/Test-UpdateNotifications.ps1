@@ -74,7 +74,7 @@ try {
         -ForceRefresh
     Assert-True (-not $currentCatalog.update_available -and $currentCatalog.catalog.comparison -eq 'current') 'The current catalog hash incorrectly reported an update.'
     $reportedSourceTime = [DateTimeOffset]::Parse([string]$currentCatalog.catalog.source_last_write_utc).UtcDateTime
-    $expectedSourceTime = (Get-Item -LiteralPath (Join-Path $repositoryRoot 'catalog\EES_Tool_Metadata.json')).LastWriteTimeUtc
+    $expectedSourceTime = [DateTimeOffset]::Parse([string]$releaseManifest.catalog.source_last_write_utc, [Globalization.CultureInfo]::InvariantCulture).UtcDateTime
     Assert-True ([Math]::Abs(($reportedSourceTime - $expectedSourceTime).TotalSeconds) -lt 1) 'The catalog source timestamp changed during manifest parsing.'
 
     $olderCatalog = & $skillHelper `
@@ -94,12 +94,12 @@ try {
         -CachePath (Join-Path $scratchRoot 'older-cache.json') `
         -ForceRefresh
     Assert-True ($older.update_available -and $older.launcher.update_available -and $older.skill.update_available) 'Older coordinated versions did not report an update.'
-    Assert-True ([string]$older.message -match 'launcher 0\.6\.0-beta to 0\.8\.0-beta') 'The launcher update message is not readable.'
-    Assert-True ([string]$older.message -match 'skill 0\.6\.0-beta to 0\.8\.0-beta') 'The skill update message is not readable.'
+    Assert-True ([string]$older.message -match 'launcher 0\.6\.0-beta to 0\.9\.0-beta') 'The launcher update message is not readable.'
+    Assert-True ([string]$older.message -match 'skill 0\.6\.0-beta to 0\.9\.0-beta') 'The skill update message is not readable.'
 
     $prerelease = & $skillHelper `
-        -InstalledLauncherVersion '0.8.0-alpha.2' `
-        -InstalledSkillVersion '0.8.0' `
+        -InstalledLauncherVersion '0.9.0-alpha.2' `
+        -InstalledSkillVersion '0.9.0' `
         -ManifestPath $releaseManifestPath `
         -CachePath (Join-Path $scratchRoot 'prerelease-cache.json') `
         -ForceRefresh
@@ -116,7 +116,7 @@ try {
     $badManifestPath = Join-Path $scratchRoot 'bad-manifest.json'
     [System.IO.File]::WriteAllText(
         $badManifestPath,
-        '{"schema_version":1,"launcher_version":"not-a-version","skill_version":"0.8.0-beta","update_url":"https://example.com"}',
+        '{"schema_version":1,"launcher_version":"not-a-version","skill_version":"0.9.0-beta","update_url":"https://example.com"}',
         (New-Object System.Text.UTF8Encoding($false))
     )
     $invalid = & $skillHelper `
@@ -139,7 +139,7 @@ try {
     $untrustedManifestPath = Join-Path $scratchRoot 'untrusted-manifest.json'
     [System.IO.File]::WriteAllText(
         $untrustedManifestPath,
-        '{"schema_version":1,"launcher_version":"0.8.0-beta","skill_version":"0.8.0-beta","update_url":"https://github.com/EES-Community/ees-codex-untrusted"}',
+        '{"schema_version":1,"launcher_version":"0.9.0-beta","skill_version":"0.9.0-beta","update_url":"https://github.com/EES-Community/ees-codex-untrusted"}',
         (New-Object System.Text.UTF8Encoding($false))
     )
     $untrusted = & $skillHelper `

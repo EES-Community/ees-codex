@@ -22,6 +22,23 @@ try {
         throw "Launcher configuration was not found: $ConfigPath"
     }
     $config = Get-Content -LiteralPath $ConfigPath -Raw | ConvertFrom-Json
+    if ([string]$config.version -ne [string]$config.coordinated_plugin_version -or
+        $config.launcher_api_level -ne 6 -or
+        @($config.capabilities.catalog_detail_modes) -notcontains 'Compact' -or
+        @($config.capabilities.result_detail_modes) -notcontains 'Compact' -or
+        @($config.capabilities.result_selectors) -notcontains 'Pattern' -or
+        $config.capabilities.ees_message_capture -ne $true -or
+        @($config.capabilities.run_modes).Count -ne 1 -or
+        @($config.capabilities.run_modes) -notcontains 'Solve' -or
+        $config.capabilities.validated_artifact_manifest -ne $true -or
+        @($config.capabilities.artifact_input_directives) -notcontains 'Import' -or
+        @($config.capabilities.artifact_output_directives) -notcontains 'ExportPlot' -or
+        $config.capabilities.thermodynamic_reference_directive -ne $true -or
+        $config.capabilities.catalog_updates -ne $true -or
+        [string]$config.ees_message_capture_minimum_ees_version -ne '12.358' -or
+        [string]$config.ees_message_capture_minimum_file_version -ne '12.3.5.8') {
+        throw 'The launcher configuration does not advertise the expected API level, compact modes, diagnostics, run modes, validated artifacts, and catalog updates.'
+    }
     $program = Join-Path $config.workspace_root 'examples\heat_exchanger.txt'
     $resultDirectory = Join-Path $config.workspace_root 'results'
     New-Item -ItemType Directory -Path $resultDirectory -Force | Out-Null
@@ -168,23 +185,7 @@ try {
     if ($resultText -notmatch '(?m)^Q_dot\s+2\.00000000E\+02\s+\[kW\]') {
         throw "EES ran, but the expected Q_dot = 200 kW result was not found in $output"
     }
-    if ([string]$config.version -ne [string]$config.coordinated_plugin_version -or
-        $config.launcher_api_level -ne 5 -or
-        @($config.capabilities.catalog_detail_modes) -notcontains 'Compact' -or
-        @($config.capabilities.result_detail_modes) -notcontains 'Compact' -or
-        @($config.capabilities.result_selectors) -notcontains 'Pattern' -or
-        $config.capabilities.ees_message_capture -ne $true -or
-        @($config.capabilities.run_modes).Count -ne 1 -or
-        @($config.capabilities.run_modes) -notcontains 'Solve' -or
-        $config.capabilities.validated_artifact_manifest -ne $true -or
-        @($config.capabilities.artifact_input_directives) -notcontains 'Import' -or
-        @($config.capabilities.artifact_output_directives) -notcontains 'ExportPlot' -or
-        $config.capabilities.thermodynamic_reference_directive -ne $true -or
-        $config.capabilities.catalog_updates -ne $true -or
-        [string]$config.ees_message_capture_minimum_ees_version -ne '12.358' -or
-        [string]$config.ees_message_capture_minimum_file_version -ne '12.3.5.8') {
-        throw 'The launcher configuration does not advertise the expected API level, compact modes, diagnostics, run modes, validated artifacts, and catalog updates.'
-    }
+
     $resultHelper = Join-Path $config.install_directory 'Get-EES-Result.ps1'
     $compactResult = & $resultHelper `
         -Path $output `

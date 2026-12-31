@@ -67,10 +67,12 @@ If you accepted the recommended launcher location, this command displays the exa
 ## Important limitations
 
 - Generated engineering designs require review by a qualified engineer.
-- External code, includes, macros, interactive input, and literal or undeclared file paths remain blocked. Additional inputs and outputs are supported only through the validated artifact manifest and extension policy.
+- External code, includes, external/named macros, interactive input, and literal or undeclared file paths remain blocked. Additional inputs and outputs are supported only through the validated artifact manifest and extension policy.
 - Catalog routines must be compile-tested against the user's installed library build.
 - The installation test compile-tests representative routines from all five application libraries; other catalog routines should still be compile-tested against the user's installed library build.
 - Close interactive 64-bit EES before a controlled run. The launcher serializes automated runs and refuses to start while another `ees64.exe` process is open.
 - The update check makes a short HTTPS request to `raw.githubusercontent.com` at most once per 24 hours. Set `EES_CODEX_DISABLE_UPDATE_CHECK=1` before a run to disable it for that PowerShell session.
 
 See [Catalog provenance](docs/CATALOG.md), [Troubleshooting](docs/TROUBLESHOOTING.md), and [Security model](docs/SECURITY.md).
+
+API 6 supports reviewed inline macros through `EES-MacroPolicy.cs` and the existing artifact manifest. See the Skill macros/Diagram references and the repository command classification. Native Diagram construction, reopening, repeated-input preservation, named-object replacement and picture retention were verified in both EES editions recorded in the release report. Update an existing launcher only when explicitly requested, preserving its workspace.

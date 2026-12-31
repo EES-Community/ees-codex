@@ -1,0 +1,999 @@
+{
+  "schema_version": 1,
+  "policy_version": 1,
+  "release": "0.9.0-beta",
+  "review_date": "2026-12-31",
+  "source": "https://fchartsoftware.com/ees/eeshelp/macro_commands.htm",
+  "commands": [
+    {
+      "command": "AddDiagramInput",
+      "category": "Permitted with restrictions",
+      "restriction": "Named main-Diagram objects only; explicit options, no /ALL; literal text/name or statically known strings; raster pictures require one declared input artifact.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4520.htm"
+    },
+    {
+      "command": "AddDiagramLine",
+      "category": "Permitted with restrictions",
+      "restriction": "Named main-Diagram objects only; explicit options, no /ALL; literal text/name or statically known strings; raster pictures require one declared input artifact.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4550.htm"
+    },
+    {
+      "command": "AddDiagramOutput",
+      "category": "Permitted with restrictions",
+      "restriction": "Named main-Diagram objects only; explicit options, no /ALL; literal text/name or statically known strings; raster pictures require one declared input artifact.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4530.htm"
+    },
+    {
+      "command": "AddDiagramPicture",
+      "category": "Permitted with restrictions",
+      "restriction": "Named main-Diagram objects only; explicit options, no /ALL; literal text/name or statically known strings; raster pictures require one declared input artifact.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4540.htm"
+    },
+    {
+      "command": "AddDiagramText",
+      "category": "Permitted with restrictions",
+      "restriction": "Named main-Diagram objects only; explicit options, no /ALL; literal text/name or statically known strings; raster pictures require one declared input artifact.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4510.htm"
+    },
+    {
+      "command": "AddPlotLine",
+      "category": "Permitted with restrictions",
+      "restriction": "Current document only; explicit literal table/plot names and reviewed named options; bounded rows/dimensions.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4003.htm"
+    },
+    {
+      "command": "AddPlotText",
+      "category": "Permitted with restrictions",
+      "restriction": "Current document only; explicit literal table/plot names and reviewed named options; bounded rows/dimensions.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4001.htm"
+    },
+    {
+      "command": "AlterValues",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4005.htm"
+    },
+    {
+      "command": "Arrays",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4007.htm"
+    },
+    {
+      "command": "Assign",
+      "category": "Permitted with restrictions",
+      "restriction": "Scalar/indexed numerical expressions or statically known string assignments; reviewed functions only; documented macro keywords cannot be targets.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4010.htm"
+    },
+    {
+      "command": "Beep",
+      "category": "Prohibited",
+      "restriction": "Interactive input, dialogs, printing or unsolicited side effects; prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4015.htm"
+    },
+    {
+      "command": "CalculationTime",
+      "category": "Permitted",
+      "restriction": "Zero-argument numeric value on assignment RHS, not a standalone command.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4396.htm"
+    },
+    {
+      "command": "CallMacro",
+      "category": "Prohibited",
+      "restriction": "External/indirect code, library or macro execution; keep exact supported $Load directives instead.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/macro_commands.htm"
+    },
+    {
+      "command": "Check",
+      "category": "Permitted",
+      "restriction": "No arguments; current document only; prohibited inside loops because recompilation or state reset can invalidate loop assumptions. Recompilation may invalidate macro-assigned values.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4020.htm"
+    },
+    {
+      "command": "CheckBox",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4025.htm"
+    },
+    {
+      "command": "ClearClipboard",
+      "category": "Prohibited",
+      "restriction": "Clipboard or unvalidated file access; use existing validated $Import/$Export directives for file operations.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4373.htm"
+    },
+    {
+      "command": "ClearLookupColumn",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4030.htm"
+    },
+    {
+      "command": "CompilationTime",
+      "category": "Permitted",
+      "restriction": "Zero-argument numeric value on assignment RHS, not a standalone command.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4397.htm"
+    },
+    {
+      "command": "Copy",
+      "category": "Prohibited",
+      "restriction": "Clipboard or unvalidated file access; use existing validated $Import/$Export directives for file operations.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4035.htm"
+    },
+    {
+      "command": "CopyFile",
+      "category": "Prohibited",
+      "restriction": "Unbound filesystem operation or secondary file references; not admitted. Use validated artifacts/directives where supported.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4037.htm"
+    },
+    {
+      "command": "DefVarInfo",
+      "category": "Prohibited",
+      "restriction": "Default, persistent or solver/reference configuration scope; retain explicit equation directives rather than macro changes.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4040.htm"
+    },
+    {
+      "command": "Delay",
+      "category": "Permitted with restrictions",
+      "restriction": "Literal nonnegative timed wait only: Pause in seconds, Delay in microseconds; at most 10 seconds total declared wait per program; outside loops. No interactive pause.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4045.htm"
+    },
+    {
+      "command": "DeleteDiagramItem",
+      "category": "Permitted with restrictions",
+      "restriction": "Named main-Diagram objects only; explicit options, no /ALL; literal text/name or statically known strings; raster pictures require one declared input artifact.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4047.htm"
+    },
+    {
+      "command": "DeleteLookup",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4055.htm"
+    },
+    {
+      "command": "DeleteLookupColumn",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4372.htm"
+    },
+    {
+      "command": "DeleteLookupRows",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4365.htm"
+    },
+    {
+      "command": "DeleteParametric",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4060.htm"
+    },
+    {
+      "command": "DeleteParametricColumn",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4362.htm"
+    },
+    {
+      "command": "DeleteParametricRows",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4370.htm"
+    },
+    {
+      "command": "DeleteParametricRuns",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4370.htm"
+    },
+    {
+      "command": "DeletePlot",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4065.htm"
+    },
+    {
+      "command": "DuplicateLookupTable",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4074.htm"
+    },
+    {
+      "command": "DuplicateParametricTable",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4072.htm"
+    },
+    {
+      "command": "DuplicatePlot",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4070.htm"
+    },
+    {
+      "command": "DuplicateTable",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4072.htm"
+    },
+    {
+      "command": "Else",
+      "category": "Permitted with restrictions",
+      "restriction": "One ELSE in an open IF.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4105.htm"
+    },
+    {
+      "command": "EndIf",
+      "category": "Permitted with restrictions",
+      "restriction": "Matching open IF.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4105.htm"
+    },
+    {
+      "command": "EqnWindowTab",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4076.htm"
+    },
+    {
+      "command": "EXCEL.Cell",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4075.htm"
+    },
+    {
+      "command": "EXCEL.Copy",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4075.htm"
+    },
+    {
+      "command": "EXCEL.FileNew",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4075.htm"
+    },
+    {
+      "command": "EXCEL.FileOpen",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4075.htm"
+    },
+    {
+      "command": "EXCEL.FileSaveAs",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4075.htm"
+    },
+    {
+      "command": "EXCEL.Hide",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4075.htm"
+    },
+    {
+      "command": "EXCEL.Paste",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4075.htm"
+    },
+    {
+      "command": "EXCEL.Quit",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4075.htm"
+    },
+    {
+      "command": "EXCEL.RANGE",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4075.htm"
+    },
+    {
+      "command": "EXCEL.Sheet",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4075.htm"
+    },
+    {
+      "command": "EXCEL.Show",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4075.htm"
+    },
+    {
+      "command": "Export",
+      "category": "Permitted with restrictions",
+      "restriction": "One declared output artifact; explicit variable list (maximum 128); only /H /V /U /N flags; no append, clipboard, literal paths, implicit ranges or loop execution. The principal result stays on $Export/$ExportText.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4080.htm"
+    },
+    {
+      "command": "ExportText",
+      "category": "Permitted with restrictions",
+      "restriction": "One declared output artifact; explicit variable list (maximum 128); only /H /V /U /N flags; no append, clipboard, literal paths, implicit ranges or loop execution. The principal result stays on $Export/$ExportText.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4080.htm"
+    },
+    {
+      "command": "Font",
+      "category": "Prohibited",
+      "restriction": "Default, persistent or solver/reference configuration scope; retain explicit equation directives rather than macro changes.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4082.htm"
+    },
+    {
+      "command": "GetDirectory",
+      "category": "Prohibited",
+      "restriction": "Unbound filesystem operation or secondary file references; not admitted. Use validated artifacts/directives where supported.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4085.htm"
+    },
+    {
+      "command": "GetFirstFile$",
+      "category": "Prohibited",
+      "restriction": "Unbound filesystem operation or secondary file references; not admitted. Use validated artifacts/directives where supported.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4090.htm"
+    },
+    {
+      "command": "GetNextFile$",
+      "category": "Prohibited",
+      "restriction": "Unbound filesystem operation or secondary file references; not admitted. Use validated artifacts/directives where supported.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4090.htm"
+    },
+    {
+      "command": "GOTO",
+      "category": "Prohibited",
+      "restriction": "Unbounded/error-hiding control flow, solver ownership, or loss of the validated current program; prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4095.htm"
+    },
+    {
+      "command": "HideWindow",
+      "category": "Permitted with restrictions",
+      "restriction": "Reviewed document windows only; cannot suppress EES diagnostic messages.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4100.htm"
+    },
+    {
+      "command": "If",
+      "category": "Permitted with restrictions",
+      "restriction": "Multiline IF condition THEN / optional ELSE / ENDIF. No nested IF or single-line branches.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4105.htm"
+    },
+    {
+      "command": "Import",
+      "category": "Prohibited",
+      "restriction": "Clipboard or unvalidated file access; use existing validated $Import/$Export directives for file operations.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4110.htm"
+    },
+    {
+      "command": "ImportText",
+      "category": "Prohibited",
+      "restriction": "Clipboard or unvalidated file access; use existing validated $Import/$Export directives for file operations.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4110.htm"
+    },
+    {
+      "command": "Include",
+      "category": "Prohibited",
+      "restriction": "External/indirect code, library or macro execution; keep exact supported $Load directives instead.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4111.htm"
+    },
+    {
+      "command": "Input",
+      "category": "Prohibited",
+      "restriction": "Interactive input, dialogs, printing or unsolicited side effects; prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4112.htm"
+    },
+    {
+      "command": "InsertLookupColumn",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4115.htm"
+    },
+    {
+      "command": "InsertLookupRows",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4115.htm"
+    },
+    {
+      "command": "InsertParametricColumn",
+      "category": "Prohibited",
+      "restriction": "Listed without an individual syntax reference; ambiguous command is rejected.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/macro_commands.htm"
+    },
+    {
+      "command": "InsertParametricRuns",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4120.htm"
+    },
+    {
+      "command": "Label",
+      "category": "Prohibited",
+      "restriction": "Unbounded/error-hiding control flow, solver ownership, or loss of the validated current program; prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4125.htm"
+    },
+    {
+      "command": "LatexPDF",
+      "category": "Prohibited",
+      "restriction": "Unbound filesystem operation or secondary file references; not admitted. Use validated artifacts/directives where supported.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4380.htm"
+    },
+    {
+      "command": "Load",
+      "category": "Prohibited",
+      "restriction": "External/indirect code, library or macro execution; keep exact supported $Load directives instead.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4130.htm"
+    },
+    {
+      "command": "LoadLib",
+      "category": "Prohibited",
+      "restriction": "External/indirect code, library or macro execution; keep exact supported $Load directives instead.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4130.htm"
+    },
+    {
+      "command": "Log",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4135.htm"
+    },
+    {
+      "command": "LogFileName",
+      "category": "Permitted with restrictions",
+      "restriction": "No arguments: disable implicit macro logging. Filename forms prohibited. Launcher also injects the disabling command.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4135.htm"
+    },
+    {
+      "command": "LogV",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4135.htm"
+    },
+    {
+      "command": "LOOKUP",
+      "category": "Permitted with restrictions",
+      "restriction": "Current document only; explicit literal table/plot names and reviewed named options; bounded rows/dimensions.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4140.htm"
+    },
+    {
+      "command": "Lookup$",
+      "category": "Permitted with restrictions",
+      "restriction": "Current document only; explicit literal table/plot names and reviewed named options; bounded rows/dimensions.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4140.htm"
+    },
+    {
+      "command": "LookupColInfo",
+      "category": "Permitted with restrictions",
+      "restriction": "Current document only; explicit literal table/plot names and reviewed named options; bounded rows/dimensions.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4145.htm"
+    },
+    {
+      "command": "MATLAB.Execute",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4150.htm"
+    },
+    {
+      "command": "MATLAB.GetTable",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4150.htm"
+    },
+    {
+      "command": "MATLAB.GetVariable",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4150.htm"
+    },
+    {
+      "command": "MATLAB.Open",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4150.htm"
+    },
+    {
+      "command": "MATLAB.Quit",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4150.htm"
+    },
+    {
+      "command": "MATLAB.SetVariable",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4150.htm"
+    },
+    {
+      "command": "Maximize",
+      "category": "Prohibited",
+      "restriction": "Calculation dispatch is not admitted by policy 1. Native EES rejects calculation commands inside After hooks; Before-hook dispatch is not verified. Use the launcher-owned Solve operation; indirect execution remains prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4155.htm"
+    },
+    {
+      "command": "MaximizeTable",
+      "category": "Prohibited",
+      "restriction": "Calculation dispatch is not admitted by policy 1. Native EES rejects calculation commands inside After hooks; Before-hook dispatch is not verified. Use the launcher-owned Solve operation; indirect execution remains prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4155.htm"
+    },
+    {
+      "command": "MessageDialog",
+      "category": "Prohibited",
+      "restriction": "Interactive input, dialogs, printing or unsolicited side effects; prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4160.htm"
+    },
+    {
+      "command": "MessageWindow",
+      "category": "Prohibited",
+      "restriction": "Interactive input, dialogs, printing or unsolicited side effects; prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4161.htm"
+    },
+    {
+      "command": "Minimize",
+      "category": "Prohibited",
+      "restriction": "Calculation dispatch is not admitted by policy 1. Native EES rejects calculation commands inside After hooks; Before-hook dispatch is not verified. Use the launcher-owned Solve operation; indirect execution remains prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4165.htm"
+    },
+    {
+      "command": "MinimizeTable",
+      "category": "Prohibited",
+      "restriction": "Calculation dispatch is not admitted by policy 1. Native EES rejects calculation commands inside After hooks; Before-hook dispatch is not verified. Use the launcher-owned Solve operation; indirect execution remains prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4165.htm"
+    },
+    {
+      "command": "ModifyAxis",
+      "category": "Permitted with restrictions",
+      "restriction": "Current document only; explicit literal table/plot names and reviewed named options; bounded rows/dimensions.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4170.htm"
+    },
+    {
+      "command": "ModifyPlot",
+      "category": "Permitted with restrictions",
+      "restriction": "Current document only; explicit literal table/plot names and reviewed named options; bounded rows/dimensions.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4175.htm"
+    },
+    {
+      "command": "New",
+      "category": "Prohibited",
+      "restriction": "Unbounded/error-hiding control flow, solver ownership, or loss of the validated current program; prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4180.htm"
+    },
+    {
+      "command": "New3DPlot",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4196.htm"
+    },
+    {
+      "command": "NewContourPlot",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4185.htm"
+    },
+    {
+      "command": "NewLookup",
+      "category": "Permitted with restrictions",
+      "restriction": "Literal in-memory names and integer dimensions; at most 16 tables, 250000 cells per table and 1000000 cells per program; construction outside loops. NewTable has at most 1000 rows; NewLookup at most 10000 rows and 256 columns.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4190.htm"
+    },
+    {
+      "command": "NewPlot",
+      "category": "Permitted with restrictions",
+      "restriction": "Current document only; explicit literal table/plot names and reviewed named options; bounded rows/dimensions.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4195.htm"
+    },
+    {
+      "command": "NewTable",
+      "category": "Permitted with restrictions",
+      "restriction": "Literal in-memory names and integer dimensions; at most 16 tables, 250000 cells per table and 1000000 cells per program; construction outside loops. NewTable has at most 1000 rows; NewLookup at most 10000 rows and 256 columns.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4200.htm"
+    },
+    {
+      "command": "ONERROR GOTO",
+      "category": "Prohibited",
+      "restriction": "Unbounded/error-hiding control flow, solver ownership, or loss of the validated current program; prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4205.htm"
+    },
+    {
+      "command": "Open",
+      "category": "Prohibited",
+      "restriction": "External/indirect code, library or macro execution; keep exact supported $Load directives instead.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4210.htm"
+    },
+    {
+      "command": "OpenLookup",
+      "category": "Prohibited",
+      "restriction": "Unbound filesystem operation or secondary file references; not admitted. Use validated artifacts/directives where supported.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4215.htm"
+    },
+    {
+      "command": "Overlay3DPlot",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4221.htm"
+    },
+    {
+      "command": "OverlayPlot",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4220.htm"
+    },
+    {
+      "command": "Parametric",
+      "category": "Permitted with restrictions",
+      "restriction": "Current document only; explicit literal table/plot names and reviewed named options; bounded rows/dimensions.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4225.htm"
+    },
+    {
+      "command": "Paste",
+      "category": "Prohibited",
+      "restriction": "Clipboard or unvalidated file access; use existing validated $Import/$Export directives for file operations.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4230.htm"
+    },
+    {
+      "command": "Pause",
+      "category": "Permitted with restrictions",
+      "restriction": "Literal nonnegative timed wait only: Pause in seconds, Delay in microseconds; at most 10 seconds total declared wait per program; outside loops. No interactive pause.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4235.htm"
+    },
+    {
+      "command": "Print",
+      "category": "Prohibited",
+      "restriction": "Interactive input, dialogs, printing or unsolicited side effects; prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4240.htm"
+    },
+    {
+      "command": "PrintSetup",
+      "category": "Prohibited",
+      "restriction": "Default, persistent or solver/reference configuration scope; retain explicit equation directives rather than macro changes.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4245.htm"
+    },
+    {
+      "command": "PropPlot",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4250.htm"
+    },
+    {
+      "command": "Quit",
+      "category": "Prohibited",
+      "restriction": "Unbounded/error-hiding control flow, solver ownership, or loss of the validated current program; prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4255.htm"
+    },
+    {
+      "command": "RadioButton",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4260.htm"
+    },
+    {
+      "command": "Reference",
+      "category": "Prohibited",
+      "restriction": "Default, persistent or solver/reference configuration scope; retain explicit equation directives rather than macro changes.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4252.htm"
+    },
+    {
+      "command": "RenameFile",
+      "category": "Prohibited",
+      "restriction": "Unbound filesystem operation or secondary file references; not admitted. Use validated artifacts/directives where supported.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4265.htm"
+    },
+    {
+      "command": "RenamePlot",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4270.htm"
+    },
+    {
+      "command": "Repeat",
+      "category": "Permitted with restrictions",
+      "restriction": "Immediately initialized integer counter; last body statement increments/decrements by one, exactly one counter write; 1..1000 iterations and 10000 expanded statements; no nested loops.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4275.htm"
+    },
+    {
+      "command": "Reset",
+      "category": "Prohibited",
+      "restriction": "Unbounded/error-hiding control flow, solver ownership, or loss of the validated current program; prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4280.htm"
+    },
+    {
+      "command": "ResetGuesses",
+      "category": "Permitted",
+      "restriction": "No arguments; current document only; prohibited inside loops because recompilation or state reset can invalidate loop assumptions. Recompilation may invalidate macro-assigned values.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4285.htm"
+    },
+    {
+      "command": "RetrieveParametric",
+      "category": "Prohibited",
+      "restriction": "Unbound filesystem operation or secondary file references; not admitted. Use validated artifacts/directives where supported.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4290.htm"
+    },
+    {
+      "command": "RetrievePlot",
+      "category": "Prohibited",
+      "restriction": "Unbound filesystem operation or secondary file references; not admitted. Use validated artifacts/directives where supported.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4291.htm"
+    },
+    {
+      "command": "Run",
+      "category": "Prohibited",
+      "restriction": "External/indirect code, library or macro execution; keep exact supported $Load directives instead.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4295.htm"
+    },
+    {
+      "command": "Save",
+      "category": "Permitted with restrictions",
+      "restriction": "Exact single-quoted artifact placeholder; workspace-contained, staged, extension checked; no defaults, variable filenames, append, clipboard or interactive selection.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4300.htm"
+    },
+    {
+      "command": "SaveArrays",
+      "category": "Permitted with restrictions",
+      "restriction": "Exact single-quoted artifact placeholder; workspace-contained, staged, extension checked; no defaults, variable filenames, append, clipboard or interactive selection.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4300.htm"
+    },
+    {
+      "command": "SaveIntegral",
+      "category": "Permitted with restrictions",
+      "restriction": "Exact single-quoted artifact placeholder; workspace-contained, staged, extension checked; no defaults, variable filenames, append, clipboard or interactive selection.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4300.htm"
+    },
+    {
+      "command": "SaveLookup",
+      "category": "Permitted with restrictions",
+      "restriction": "Exact single-quoted artifact placeholder; workspace-contained, staged, extension checked; no defaults, variable filenames, append, clipboard or interactive selection.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4300.htm"
+    },
+    {
+      "command": "SavePlot",
+      "category": "Permitted with restrictions",
+      "restriction": "Exact single-quoted artifact placeholder; workspace-contained, staged, extension checked; no defaults, variable filenames, append, clipboard or interactive selection.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4300.htm"
+    },
+    {
+      "command": "SaveSolution",
+      "category": "Permitted with restrictions",
+      "restriction": "Exact single-quoted artifact placeholder; workspace-contained, staged, extension checked; no defaults, variable filenames, append, clipboard or interactive selection.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4300.htm"
+    },
+    {
+      "command": "SaveTable",
+      "category": "Permitted with restrictions",
+      "restriction": "Exact single-quoted artifact placeholder; workspace-contained, staged, extension checked; no defaults, variable filenames, append, clipboard or interactive selection.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4300.htm"
+    },
+    {
+      "command": "SaveVarInfo",
+      "category": "Permitted with restrictions",
+      "restriction": "Exact single-quoted artifact placeholder; workspace-contained, staged, extension checked; no defaults, variable filenames, append, clipboard or interactive selection.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4300.htm"
+    },
+    {
+      "command": "Serial.Close",
+      "category": "Prohibited",
+      "restriction": "Serial-port/device communication; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4305.htm"
+    },
+    {
+      "command": "Serial.Open",
+      "category": "Prohibited",
+      "restriction": "Serial-port/device communication; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4305.htm"
+    },
+    {
+      "command": "Serial.ReadChar",
+      "category": "Prohibited",
+      "restriction": "Serial-port/device communication; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4305.htm"
+    },
+    {
+      "command": "Serial.ReadNumber",
+      "category": "Prohibited",
+      "restriction": "Serial-port/device communication; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4305.htm"
+    },
+    {
+      "command": "Serial.ReadString",
+      "category": "Prohibited",
+      "restriction": "Serial-port/device communication; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4305.htm"
+    },
+    {
+      "command": "Serial.ReadtoLookup",
+      "category": "Prohibited",
+      "restriction": "Serial-port/device communication; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4305.htm"
+    },
+    {
+      "command": "Serial.WriteChar",
+      "category": "Prohibited",
+      "restriction": "Serial-port/device communication; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4305.htm"
+    },
+    {
+      "command": "Serial.WriteNumber",
+      "category": "Prohibited",
+      "restriction": "Serial-port/device communication; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4305.htm"
+    },
+    {
+      "command": "Serial.WriteString",
+      "category": "Prohibited",
+      "restriction": "Serial-port/device communication; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4305.htm"
+    },
+    {
+      "command": "SetDirectory",
+      "category": "Prohibited",
+      "restriction": "Unbound filesystem operation or secondary file references; not admitted. Use validated artifacts/directives where supported.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4310.htm"
+    },
+    {
+      "command": "ShowWindow",
+      "category": "Permitted with restrictions",
+      "restriction": "Reviewed document windows and bounded literal geometry only; no ErrorMessages, WarningMessages or Macro dialogs.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4315.htm"
+    },
+    {
+      "command": "Solve",
+      "category": "Prohibited",
+      "restriction": "Calculation dispatch is not admitted by policy 1. Native EES rejects calculation commands inside After hooks; Before-hook dispatch is not verified. Use the launcher-owned Solve operation; indirect execution remains prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4320.htm"
+    },
+    {
+      "command": "SolveTable",
+      "category": "Prohibited",
+      "restriction": "Calculation dispatch is not admitted by policy 1. Native EES rejects calculation commands inside After hooks; Before-hook dispatch is not verified. Use the launcher-owned Solve operation; indirect execution remains prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4320.htm"
+    },
+    {
+      "command": "Sort",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4322.htm"
+    },
+    {
+      "command": "Stop",
+      "category": "Prohibited",
+      "restriction": "Unbounded/error-hiding control flow, solver ownership, or loss of the validated current program; prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4325.htm"
+    },
+    {
+      "command": "StopCrit",
+      "category": "Prohibited",
+      "restriction": "Default, persistent or solver/reference configuration scope; retain explicit equation directives rather than macro changes.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4330.htm"
+    },
+    {
+      "command": "StoreParametric",
+      "category": "Prohibited",
+      "restriction": "Unbound filesystem operation or secondary file references; not admitted. Use validated artifacts/directives where supported.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4385.htm"
+    },
+    {
+      "command": "StorePlot",
+      "category": "Prohibited",
+      "restriction": "Unbound filesystem operation or secondary file references; not admitted. Use validated artifacts/directives where supported.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4386.htm"
+    },
+    {
+      "command": "TabStops",
+      "category": "Prohibited",
+      "restriction": "Default, persistent or solver/reference configuration scope; retain explicit equation directives rather than macro changes.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4335.htm"
+    },
+    {
+      "command": "Uncertainty",
+      "category": "Prohibited",
+      "restriction": "Calculation dispatch is not admitted by policy 1. Native EES rejects calculation commands inside After hooks; Before-hook dispatch is not verified. Use the launcher-owned Solve operation; indirect execution remains prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4340.htm"
+    },
+    {
+      "command": "UncertaintyTable",
+      "category": "Prohibited",
+      "restriction": "Calculation dispatch is not admitted by policy 1. Native EES rejects calculation commands inside After hooks; Before-hook dispatch is not verified. Use the launcher-owned Solve operation; indirect execution remains prohibited.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4340.htm"
+    },
+    {
+      "command": "Units",
+      "category": "Prohibited",
+      "restriction": "Default, persistent or solver/reference configuration scope; retain explicit equation directives rather than macro changes.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4345.htm"
+    },
+    {
+      "command": "Until",
+      "category": "Permitted with restrictions",
+      "restriction": "Literal >= or <= bound paired with the canonical REPEAT counter.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4275.htm"
+    },
+    {
+      "command": "UpdateDiagram",
+      "category": "Permitted",
+      "restriction": "No arguments; current document only; prohibited inside loops because recompilation or state reset can invalidate loop assumptions. Recompilation may invalidate macro-assigned values.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4348.htm"
+    },
+    {
+      "command": "UpdateGuesses",
+      "category": "Permitted",
+      "restriction": "No arguments; current document only; prohibited inside loops because recompilation or state reset can invalidate loop assumptions. Recompilation may invalidate macro-assigned values.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4350.htm"
+    },
+    {
+      "command": "UpdatePlot",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4371.htm"
+    },
+    {
+      "command": "VarInfo",
+      "category": "Permitted with restrictions",
+      "restriction": "One scalar variable; reviewed Guess, Lower, Upper, Units, AltUnits, Display, Style and Key fields.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4355.htm"
+    },
+    {
+      "command": "VectorPlot",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4400.htm"
+    },
+    {
+      "command": "VectorPlot2D",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4400.htm"
+    },
+    {
+      "command": "VectorPlot3D",
+      "category": "Prohibited",
+      "restriction": "Outside the reviewed 0.9 grammar; use an explicitly supported alternative.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4400.htm"
+    },
+    {
+      "command": "WORD.FileNew",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4360.htm"
+    },
+    {
+      "command": "WORD.FileOpen",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4360.htm"
+    },
+    {
+      "command": "WORD.FileSaveAs",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4360.htm"
+    },
+    {
+      "command": "WORD.Hide",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4360.htm"
+    },
+    {
+      "command": "WORD.Insert",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4360.htm"
+    },
+    {
+      "command": "WORD.Paste",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4360.htm"
+    },
+    {
+      "command": "WORD.PasteSpecial",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4360.htm"
+    },
+    {
+      "command": "WORD.Quit",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4360.htm"
+    },
+    {
+      "command": "WORD.Show",
+      "category": "Prohibited",
+      "restriction": "Communication with another application or external execution; prohibited in all forms.",
+      "documentation": "https://fchartsoftware.com/ees/eeshelp/hs4360.htm"
+    }
+  ]
+}

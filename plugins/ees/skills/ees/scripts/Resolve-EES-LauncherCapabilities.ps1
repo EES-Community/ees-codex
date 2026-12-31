@@ -100,6 +100,17 @@ $catalogUpdatesCapable = ($null -ne $capabilities -and
     $capabilities.catalog_updates -eq $true -and
     (Test-Path -LiteralPath (Join-Path $installDirectory 'Update-EES-Catalog.ps1') -PathType Leaf))
 $runCapabilitySource = 'declared'
+$inlineMacrosCapable = ($null -ne $capabilities -and
+    $capabilities.PSObject.Properties.Name -contains 'inline_macros' -and
+    $capabilities.inline_macros -is [bool] -and
+    $capabilities.inline_macros -eq $true -and
+    $capabilities.PSObject.Properties.Name -contains 'inline_macro_policy_version' -and
+    [string]$capabilities.inline_macro_policy_version -eq '1' -and
+    (Test-Path -LiteralPath (Join-Path $installDirectory 'EES-MacroPolicy.cs') -PathType Leaf))
+$nativeDocumentCapable = ($inlineMacrosCapable -and
+    $capabilities.PSObject.Properties.Name -contains 'native_document_output' -and
+    $capabilities.native_document_output -is [bool] -and
+    $capabilities.native_document_output -eq $true)
 if ($runModes.Count -eq 0 -or -not $validatedArtifactsCapable) {
     $runHelper = Join-Path $installDirectory 'Run-EES.ps1'
     $policyHelper = Join-Path $installDirectory 'EES-ProgramPolicy.ps1'
@@ -148,6 +159,9 @@ elseif ($eesMessageCaptureCapable -and $config.PSObject.Properties.Name -contain
     use_compact_results = $resultCompact
     run_modes = @($runModes)
     validated_artifact_manifest_capable = $validatedArtifactsCapable
+    inline_macros_capable = $inlineMacrosCapable
+    inline_macro_policy_version = if ($inlineMacrosCapable) { 1 } else { $null }
+    native_document_output_capable = $nativeDocumentCapable
     thermodynamic_reference_directive_capable = $thermodynamicReferenceCapable
     update_notifications_capable = $updateNotificationsCapable
     catalog_updates_capable = $catalogUpdatesCapable
@@ -157,5 +171,5 @@ elseif ($eesMessageCaptureCapable -and $config.PSObject.Properties.Name -contain
     use_raw_result_fallback = -not $resultCompact
     update_recommended = -not ($catalogCompact -and $resultCompact -and $eesMessageCaptureCapable -and
         ($runModes -contains 'Solve') -and $validatedArtifactsCapable -and $thermodynamicReferenceCapable -and
-        $updateNotificationsCapable -and $catalogUpdatesCapable)
+        $updateNotificationsCapable -and $catalogUpdatesCapable -and $inlineMacrosCapable)
 } | ConvertTo-Json -Depth 5 -Compress

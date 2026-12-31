@@ -44,9 +44,13 @@ This workspace is configured for safely generating and solving EES text programs
 
 - Do not modify the installed launcher, EES installation, libraries, or preferences. The launcher uses `/AI` without patching `EES.PRF64`.
 - Before an automated run, ask the user to save and close interactive 64-bit EES if it is open; never terminate it.
-- Do not add `$Python`, `$Include`, macro-running, arbitrary paths, `$DefaultDirectory`, `$LaTeXPDF`, or interactive `$Input`. Validated imports and additional outputs are permitted only through the declared artifact-manifest capability. `$Reference` is permitted when its capability is true. The launcher permits only these exact built-in library directives: `$Load Component Library`, `$Load Mechanical`, `$Load NASA`, and `$Load Incompressible`.
+- Do not add `$Python`, `$Include`, external/named macros, arbitrary paths, `$DefaultDirectory`, `$LaTeXPDF`, or interactive `$Input`. Validated imports and additional outputs are permitted only through the declared artifact-manifest capability. `$Reference` is permitted when its capability is true. The launcher permits only these exact built-in library directives: `$Load Component Library`, `$Load Mechanical`, `$Load NASA`, and `$Load Incompressible`.
 - Keep all generated sources and outputs within this workspace.
 - From the first attempt, run commands that start EES outside the filesystem sandbox so they have normal Windows filesystem access; catalog and metadata searches may remain sandboxed.
 - Prefer a new result filename for each material iteration. Use `-Force` only for an intentional replacement.
 - Treat catalog metadata as discovery information. Verify a candidate routine by its signature, units, documentation, and a small compile test.
 - If EES fails or times out, inspect the retained `.ees-runs` program. When `ees_message_supported` is true, also inspect the per-run `EES_Msg.txt` snapshot and do not substitute the independently read fixed file. Older EES versions use the launcher's export/window-text fallback.
+
+## Controlled inline macros (API 6)
+
+Read launcher-config.json and resolve capabilities before using inline `$RunMacroBefore` / `$RunMacroAfter`. Require `inline_macros=true` and policy version 1. Follow the Skill macro and Diagram references; use only reviewed commands and exact artifact-bound filenames. External/named macros, indirect execution, clipboard, serial/application communication, arbitrary file access, persistent preferences and interactive input remain prohibited. Keep exactly one primary export. Unknown/ambiguous syntax is rejected. Diagram existence and preserved user inputs need independent native verification; a numerical solve or nonempty native save does not establish them. The bundled counterflow example and separate named-object/picture fixtures were verified in the two EES editions recorded in the release report; new applications still require their own checks.
