@@ -79,6 +79,30 @@ $launcherConfig = $null
 $launcherConfigPath = Join-Path $PSScriptRoot 'config.json'
 $updateCheck = $null
 
+function Assert-EesOrdinaryPath {
+    param([string]$Path)
+    $full = [IO.Path]::GetFullPath($Path)
+    if ($full.Substring([IO.Path]::GetPathRoot($full).Length).Contains(':')) {
+        throw 'Alternate data streams are not supported for EES program or artifact paths.'
+    }
+    foreach ($part in $full.Substring([IO.Path]::GetPathRoot($full).Length).Split('\')) {
+        if ($part.TrimEnd(' ','.') -match '^(CON|PRN|AUX|NUL|CLOCK\$|CONIN\$|CONOUT\$|COM[0-9\u00B9\u00B2\u00B3]+|LPT[0-9\u00B9\u00B2\u00B3]+)(\.|$)') {
+            throw 'Reserved Windows device paths are not supported for EES programs or artifacts.'
+        }
+    }
+    $current = $full
+    while (-not [string]::IsNullOrWhiteSpace($current)) {
+        if (Test-Path -LiteralPath $current) {
+            if ((Get-Item -LiteralPath $current -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                throw "Reparse points are not supported for EES program or artifact paths: $current"
+            }
+        }
+        $parent = Split-Path -Parent $current
+        if ($parent -eq $current) { break }
+        $current = $parent
+    }
+}
+
 function Resolve-EesExecutable {
     param([string]$RequestedPath)
 
@@ -497,6 +521,12 @@ try {
         -ManifestPath $ArtifactManifestPath `
         -ResolvedWorkspace $resolvedWorkspace `
         -AllowReplace ([bool]$Force)
+    Assert-EesOrdinaryPath -Path $resolvedProgram
+    if ($hasPrimaryOutput) { Assert-EesOrdinaryPath -Path $resolvedOutput }
+    if ($artifactManifest.path) { Assert-EesOrdinaryPath -Path $artifactManifest.path }
+    foreach ($binding in @($artifactManifest.inputs) + @($artifactManifest.outputs)) {
+        Assert-EesOrdinaryPath -Path $binding.path
+    }
     $programText = [System.IO.File]::ReadAllText($resolvedProgram)
     $programPolicy = Assert-EesProgramPolicy `
         -Text $programText `
@@ -529,6 +559,23 @@ try {
     foreach ($inputBinding in @($artifactManifest.inputs)) {
         $use = @($programPolicy.input_uses | Where-Object { $_.name -eq $inputBinding.name })[0]
         Assert-EesArtifactExtension -Path $inputBinding.path -Directive $use.directive
+        if ($use.directive -eq 'MACRO_ADDDIAGRAMPICTURE') {
+            $imageInfo = Get-Item -LiteralPath $inputBinding.path
+            if ($imageInfo.Length -gt 20MB) { throw 'Diagram picture input exceeds 20 MiB.' }
+            $stream = [IO.File]::OpenRead($inputBinding.path)
+            try { $header = New-Object byte[] 12; $read = $stream.Read($header, 0, 12) } finally { $stream.Dispose() }
+            $hex = [BitConverter]::ToString($header)
+            $ext = [IO.Path]::GetExtension($inputBinding.path).ToLowerInvariant()
+            $valid = switch ($ext) {
+                '.png' { $hex.StartsWith('89-50-4E-47-0D-0A-1A-0A') }
+                '.bmp' { $hex.StartsWith('42-4D') }
+                { $_ -in '.jpg','.jpeg' } { $hex.StartsWith('FF-D8-FF') }
+                '.gif' { $hex.StartsWith('47-49-46-38') }
+                { $_ -in '.tif','.tiff' } { $hex.StartsWith('49-49-2A-00') -or $hex.StartsWith('4D-4D-00-2A') }
+                default { $false }
+            }
+            if ($read -lt 8 -or -not $valid) { throw 'Diagram picture signature does not match its raster extension.' }
+        }
     }
 
     $runId = [guid]::NewGuid().ToString('N')
@@ -541,7 +588,7 @@ try {
 
     $stagedProgram = Join-Path $runDirectory 'program.txt'
     $stagedOutput = $null
-    $renderedProgram = $programText
+    $renderedProgram = $programPolicy.validated_program
     if ($null -ne $programPolicy.primary_output_use) {
         $primaryExtension = if ($hasPrimaryOutput) { [System.IO.Path]::GetExtension($resolvedOutput) } else { '.txt' }
         $stagedOutput = Join-Path $runDirectory ('result' + $primaryExtension)
@@ -610,6 +657,7 @@ try {
     $startTime = [DateTimeOffset]::Now
     $startInfo = New-Object System.Diagnostics.ProcessStartInfo
     $startInfo.FileName = $resolvedEes
+    $startInfo.WorkingDirectory = $runDirectory
     $startInfo.Arguments = ('"{0}" /solve /nosplash /AI' -f $stagedProgram.Replace('"', '\"'))
     # EES 12.3.3.2 can exit without solving when started as a hidden,
     # non-shell process. Match a normal Start-Process launch, which preserves
@@ -619,6 +667,8 @@ try {
     $startInfo.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Normal
 
     $process = [System.Diagnostics.Process]::Start($startInfo)
+    # Keep a numerical or graphical EES workload from competing with foreground desktop work.
+    try { if (-not $process.HasExited) { $process.PriorityClass = [Diagnostics.ProcessPriorityClass]::BelowNormal } } catch { }
     if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
         $windowText = @(Get-ProcessWindowText -ProcessId $process.Id)
         Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
@@ -730,6 +780,8 @@ try {
         workspace_root = $resolvedWorkspace
         program_path = $resolvedProgram
         mode = 'Solve'
+        inline_macro_blocks = $programPolicy.inline_macro_blocks
+        inline_macro_commands = $programPolicy.inline_macro_commands
         output_path = $resolvedOutput
         elapsed_seconds = [math]::Round(($endTime - $startTime).TotalSeconds, 3)
         output_bytes = $outputBytes
