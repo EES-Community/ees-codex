@@ -1,7 +1,7 @@
 {
     "schema_version":  1,
-    "launcher_version":  "0.8.0-beta",
-    "skill_version":  "0.8.0-beta",
+    "launcher_version":  "0.9.0-beta",
+    "skill_version":  "0.9.0-beta",
     "update_url":  "https://github.com/EES-Community/ees-codex",
     "catalog":  {
                     "schema_version":  1,
