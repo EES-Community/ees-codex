@@ -98,6 +98,47 @@ Then try:
 
 Models and results stay in the selected workspace. The plugin install alone does not install or test the Windows launcher. Plugin and bundled launcher releases use the same version and are validated together, but a plugin update does not silently overwrite an already installed launcher. The skill and launcher compare their installed versions with the current repository manifest and report a newer release once; they do not download or install it. On an explicit update request, the skill reuses the recorded installation paths and runs the matching bundled installer and tests.
 
+## Update an existing installation
+
+Update the Skill/plugin first, then update each installed launcher. Users with the update checker, including 0.8.0-beta users, receive an in-task notice when they next use EES through Codex and a newer release is detected. Successful checks are cached for 24 hours, so a notice may wait until that cache refreshes. Installations that predate the checker or have checking disabled need a manual update.
+
+### 1. Update the Skill/plugin
+
+For the standard GitHub marketplace registered as `ees-codex` and tracking `main`, run these commands in PowerShell with Codex CLI installed:
+
+```powershell
+codex plugin marketplace upgrade ees-codex
+codex plugin add ees@ees-codex
+```
+
+Restart Codex and start a new task so the updated Skill is loaded. Confirm that the Engineering Equation Solver plugin reports `0.9.0-beta`. If your marketplace has a different name, inspect `codex plugin marketplace list` and `codex plugin list --json` before choosing the corresponding entry. A local development marketplace or pinned Git ref must be updated at its own source; refreshing it does not automatically switch it to GitHub `main`.
+
+### 2. Update both installed launchers
+
+Save and close interactive EES windows. In the new Codex task, ask:
+
+> Use the EES Skill to update both my 32-bit and 64-bit launchers to 0.9.0-beta. Reuse the installation, workspace and EES executable paths recorded in each edition's existing configuration. Preserve my models, results and workspace instructions, retain earlier installation-test outputs, and run the complete installation tests for both editions. Report the installed versions and test results separately.
+
+Update only the editions you have installed. The Skill reads each workspace's `launcher-config.json` or the launcher's `config.json`, then runs the matching bundled installer with those exact `install_directory`, `workspace_root` and `ees_path` values. Existing custom paths must be retained. Keep the 32-bit and 64-bit workspaces separate.
+
+The installer updates launcher files and configuration and preserves existing workspace template files. Keep customized `AGENTS.md` instructions; any needed guidance for new capabilities should be merged without replacing project history. Installation tests briefly open EES and regenerate their own `installation_*` and `ai_library_autoload_test` outputs. Retain copies of earlier test outputs before running them. Ordinary project models, results and numerical test repositories should remain unchanged.
+
+Wait for the final test result for each edition: a files-installed message alone does not establish that testing passed. Confirm version `0.9.0-beta`, launcher API level `6`, the original workspace paths, and a successful complete installation test for both launchers.
+
+### Manual launcher update
+
+Download the separate [32-bit and 64-bit launcher ZIPs from the 0.9.0-beta release](https://github.com/EES-Community/ees-codex/releases/tag/v0.9.0-beta), extract each completely, and follow its `START-HERE.md`. Run `Install.cmd` and enter the existing paths. For custom EES locations or a scripted update, open PowerShell in the matching extracted launcher directory and use the existing workspace configuration:
+
+```powershell
+$existing = Get-Content 'C:\path\to\your-existing-workspace\launcher-config.json' -Raw | ConvertFrom-Json
+.\Install-EES-Codex-Launcher.ps1 `
+  -InstallDirectory $existing.install_directory `
+  -WorkspaceDirectory $existing.workspace_root `
+  -EesPath $existing.ees_path
+```
+
+Replace the example configuration path and repeat with the other edition's package and configuration. These launcher ZIPs update the launchers; update the Skill/plugin separately as described above. For a manual Skill-copy installation, follow the [manual Skill-copy fallback](#manual-skill-copy-fallback) and preserve the previous copy before replacing the complete bundle.
+
 ## Contents
 
 - `.agents/plugins/marketplace.json`: repository marketplace entry.
