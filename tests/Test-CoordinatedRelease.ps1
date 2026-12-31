@@ -25,10 +25,11 @@ $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $pluginManifestPath = Join-Path $repositoryRoot 'plugins\ees\.codex-plugin\plugin.json'
 $pluginManifest = Get-Content -LiteralPath $pluginManifestPath -Raw | ConvertFrom-Json
 $expectedVersion = [string]$pluginManifest.version
-Assert-True ($expectedVersion -eq '0.8.0-beta') 'The plugin manifest does not have the expected coordinated release version.'
+Assert-True ($expectedVersion -eq '0.9.0-beta') 'The plugin manifest does not have the expected coordinated release version.'
 & (Join-Path $PSScriptRoot 'Test-UpdateNotifications.ps1') | Out-Null
 & (Join-Path $PSScriptRoot 'Test-CatalogUpdates.ps1') | Out-Null
 
+& (Join-Path $PSScriptRoot 'Test-InlineMacros.ps1') | Out-Null
 $editions = @('launcher-32bit', 'launcher-64bit')
 $helperHashes = New-Object System.Collections.Generic.List[string]
 $policyHashes = New-Object System.Collections.Generic.List[string]
@@ -48,7 +49,7 @@ try {
         Assert-True ([string]$manifest.version -eq $expectedVersion) "$edition manifest version is not coordinated with the plugin."
         Assert-True ([string]$manifest.coordinated_plugin_version -eq $expectedVersion) "$edition does not declare the coordinated plugin version."
         Assert-True ($versionText -eq $expectedVersion) "$edition VERSION.txt is not coordinated with the plugin."
-        Assert-True ([int]$manifest.launcher_api_level -eq 5) "$edition does not declare launcher API level 5."
+        Assert-True ([int]$manifest.launcher_api_level -eq 6) "$edition does not declare launcher API level 6."
         Assert-True ([string]$manifest.ees_message_capture_minimum_ees_version -eq '12.358') "$edition does not declare EES 12.358 as the EES_Msg.txt feature threshold."
         Assert-True ([string]$manifest.ees_message_capture_minimum_file_version -eq '12.3.5.8') "$edition does not declare the corresponding EES_Msg.txt file-version threshold."
         Assert-True (@($manifest.capabilities.catalog_detail_modes) -contains 'Compact') "$edition lacks compact catalog capability."
@@ -99,6 +100,8 @@ try {
         $catalogParseErrors = $null
         [void][System.Management.Automation.Language.Parser]::ParseFile($catalogUpdateHelperSource, [ref]$catalogTokens, [ref]$catalogParseErrors)
         Assert-True (@($catalogParseErrors).Count -eq 0) "$edition catalog update helper did not parse."
+        Assert-True ($manifest.capabilities.inline_macros -eq $true -and $manifest.capabilities.inline_macro_policy_version -eq 1) "$edition lacks the reviewed inline macro policy."
+        Assert-True (Test-Path -LiteralPath (Join-Path $assetRoot 'payload\EES-MacroPolicy.cs')) "$edition lacks the macro validator source."
         . $policySource
         $acceptedPolicy = Assert-EesProgramPolicy `
             -Text (@(
@@ -179,6 +182,7 @@ try {
         New-Item -ItemType Directory -Path $resultRoot -Force | Out-Null
         New-Item -ItemType Directory -Path $installRoot -Force | Out-Null
         Copy-Item -LiteralPath $helperSource -Destination (Join-Path $installRoot 'Get-EES-Result.ps1')
+        Copy-Item -LiteralPath (Join-Path $assetRoot 'payload\EES-MacroPolicy.cs') -Destination $installRoot
         Copy-Item -LiteralPath $updateHelperSource -Destination (Join-Path $installRoot 'Get-EES-UpdateStatus.ps1')
         Copy-Item -LiteralPath $catalogUpdateHelperSource -Destination (Join-Path $installRoot 'Update-EES-Catalog.ps1')
         Copy-Item -LiteralPath (Join-Path $fixtureRoot 'water-heating-result.txt') -Destination $resultRoot
@@ -186,7 +190,7 @@ try {
         Copy-Item -LiteralPath (Join-Path $fixtureRoot 'malformed-result.txt') -Destination $resultRoot
         $config = [ordered]@{
             version = $expectedVersion
-            launcher_api_level = 5
+            launcher_api_level = 6
             install_directory = $installRoot
             workspace_root = $workspaceRoot
             ees_message_capture_enabled_at_install = $true
@@ -203,6 +207,9 @@ try {
                 thermodynamic_reference_directive = $true
                 update_notifications = $true
                 catalog_updates = $true
+                inline_macros = $true
+                inline_macro_policy_version = 1
+                native_document_output = $true
             }
             update_check_enabled = $true
             update_manifest_url = 'https://raw.githubusercontent.com/EES-Community/ees-codex/main/update/latest.json'
@@ -228,7 +235,17 @@ try {
         Assert-True ($resolvedCapabilities.thermodynamic_reference_directive_capable) "$edition did not report thermodynamic reference support."
         Assert-True ($resolvedCapabilities.update_notifications_capable) "$edition did not report update-notification support."
         Assert-True ($resolvedCapabilities.catalog_updates_capable) "$edition did not report verified catalog-update support."
+        Assert-True ($resolvedCapabilities.inline_macros_capable) "$edition did not detect the explicit macro capability."
+        Assert-True ($resolvedCapabilities.native_document_output_capable) "$edition did not detect native saves."
         Assert-True (-not $resolvedCapabilities.update_recommended) "$edition recommended an update despite declaring the complete current capability set."
+
+        foreach($badFlag in @('true', 1, $null)) {
+            $config.capabilities.inline_macros=$badFlag
+            [IO.File]::WriteAllText((Join-Path $installRoot 'config.json'),($config|ConvertTo-Json -Depth 5),(New-Object Text.UTF8Encoding($false)))
+            $badCapability=& $capabilityResolver -ConfigPath (Join-Path $installRoot 'config.json')|ConvertFrom-Json
+            Assert-True (-not $badCapability.inline_macros_capable -and -not $badCapability.native_document_output_capable) "$edition enabled macros from a malformed capability flag."
+        }
+        $config.capabilities.inline_macros=$true
 
         $config.ees_message_capture_enabled_at_install = $false
         [System.IO.File]::WriteAllText(
@@ -320,6 +337,7 @@ try {
         Assert-True (-not $legacy.use_compact_results) "$legacyVersion incorrectly enabled compact result mode."
         Assert-True ($legacy.use_legacy_catalog_fallback) "$legacyVersion did not select the controlled catalog fallback."
         Assert-True ($legacy.use_raw_result_fallback) "$legacyVersion did not select raw-result fallback."
+        Assert-True (-not $legacy.inline_macros_capable -and -not $legacy.native_document_output_capable) "$legacyVersion inferred undeclared macro/native-save support."
         Assert-True ($legacy.update_recommended) "$legacyVersion did not recommend the coordinated update."
     }
 
@@ -349,5 +367,5 @@ finally {
     status = 'success'
     release_version = $expectedVersion
     editions_tested = $editions.Count
-    launcher_api_level = 5
+    launcher_api_level = 6
 }
