@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "inputs": [{"name": "SCHEMATIC_ICON", "path": "examples/hx_marker.png"}],
+  "outputs": [{"name": "NATIVE_DOCUMENT", "path": "results/counterflow_diagram.ees"}]
+}

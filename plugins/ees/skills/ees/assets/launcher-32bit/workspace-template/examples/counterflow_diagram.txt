@@ -1,0 +1,69 @@
+{0.9.0-beta counterflow Diagram example. Keep the Diagram visible for repeated input calculations.}
+$UnitSystem SI K kPa kJ mass
+$CheckUnits AutoOn
+$VarInfo T_h_in Units=K Guess=360 Lower=273 Upper=373 Display=F1
+$VarInfo T_c_in Units=K Guess=290 Lower=273 Upper=373 Display=F1
+$VarInfo m_dot_h Units=kg/s Guess=0.6 Lower=0.01 Upper=10 Display=F2
+$VarInfo m_dot_c Units=kg/s Guess=0.8 Lower=0.01 Upper=10 Display=F2
+$VarInfo UA Units=kW/K Guess=1.8 Lower=0.01 Upper=100 Display=F2
+$VarInfo Q_dot Units=kW
+$VarInfo T_h_out Units=K
+$VarInfo T_c_out Units=K
+
+{Build mode initializes a fresh application; visible-Diagram calculations retain existing inputs.}
+$IfNot DiagramWindow
+T_h_in=360 [K]
+T_c_in=290 [K]
+m_dot_h=0.6 [kg/s]
+m_dot_c=0.8 [kg/s]
+UA=1.8 [kW/K]
+build_mode=1
+$Else
+build_mode=0
+$EndIf
+$RunMacroBefore
+IF build_mode=1 THEN
+ShowWindow EES Width=1100 px Height=760 px
+ShowWindow Diagram Width=900 px Height=600 px
+HideWindow Diagram
+AddDiagramText NAME='hx_title' TEXT='Counterflow heat exchanger' X=.08 Y=.05 FONT=1 SIZE=24 STYLE=Bold COLOR=Blue
+AddDiagramText NAME='hx_note' TEXT='Steady, adiabatic; constant liquid-water heat capacities' X=.08 Y=.12 FONT=1 SIZE=14
+AddDiagramInput NAME='hx_hot_in' VARIABLE=T_h_in X=.08 Y=.2 FONT=1 SIZE=16 SHOWVARNAME=true SHOWVARUNITS=true COLOR=Red
+AddDiagramInput NAME='hx_cold_in' VARIABLE=T_c_in X=.55 Y=.2 FONT=1 SIZE=16 SHOWVARNAME=true SHOWVARUNITS=true COLOR=Blue
+AddDiagramInput NAME='hx_hot_flow' VARIABLE=m_dot_h X=.08 Y=.28 FONT=1 SIZE=16 SHOWVARNAME=true SHOWVARUNITS=true
+AddDiagramInput NAME='hx_cold_flow' VARIABLE=m_dot_c X=.55 Y=.28 FONT=1 SIZE=16 SHOWVARNAME=true SHOWVARUNITS=true
+AddDiagramInput NAME='hx_conductance' VARIABLE=UA X=.08 Y=.7 FONT=1 SIZE=16 SHOWVARNAME=true SHOWVARUNITS=true
+AddDiagramLine NAME='hx_top' X1=.2 Y1=.4 X2=.8 Y2=.4 LINETYPE=SOLID2
+AddDiagramLine NAME='hx_bottom' X1=.2 Y1=.6 X2=.8 Y2=.6 LINETYPE=SOLID2
+AddDiagramLine NAME='hx_left' X1=.2 Y1=.4 X2=.2 Y2=.6 LINETYPE=SOLID2
+AddDiagramLine NAME='hx_right' X1=.8 Y1=.4 X2=.8 Y2=.6 LINETYPE=SOLID2
+AddDiagramLine NAME='hx_hot_arrow' X1=.14 Y1=.46 X2=.86 Y2=.46 LINETYPE=SOLID ARROWTYPE=1 ARROWSIZE=4
+AddDiagramLine NAME='hx_cold_arrow' X1=.86 Y1=.54 X2=.14 Y2=.54 LINETYPE=SOLID ARROWTYPE=1 ARROWSIZE=4
+AddDiagramPicture NAME='hx_marker' FILENAME='{{SCHEMATIC_ICON}}' X=.85 Y=.05 SCALE=100
+AddDiagramOutput NAME='hx_duty' VARIABLE=Q_dot X=.55 Y=.7 FONT=1 SIZE=16 SHOWVARNAME=true SHOWVARUNITS=true
+AddDiagramOutput NAME='hx_hot_out' VARIABLE=T_h_out X=.08 Y=.8 FONT=1 SIZE=16 SHOWVARNAME=true SHOWVARUNITS=true COLOR=Red
+AddDiagramOutput NAME='hx_cold_out' VARIABLE=T_c_out X=.55 Y=.8 FONT=1 SIZE=16 SHOWVARNAME=true SHOWVARUNITS=true COLOR=Blue
+ENDIF
+$EndMacro
+$RunMacroAfter
+IF build_mode=1 THEN
+ShowWindow Diagram Width=900 px Height=600 px
+Save '{{NATIVE_DOCUMENT}}'
+ENDIF
+$EndMacro
+$IfNot DiagramWindow
+$Export /H /V /U /N '{{OUTPUT_FILE}}' T_h_in T_c_in m_dot_h m_dot_c UA NTU epsilon Q_dot T_h_out T_c_out energy_residual build_mode
+$EndIf
+
+{Illustration: constant cp; no pressure loss, fouling or axial conduction.}
+cp_h=4.18 [kJ/kg-K]
+cp_c=4.18 [kJ/kg-K]
+C_h=m_dot_h*cp_h
+C_c=m_dot_c*cp_c
+C_min=Min(C_h,C_c)
+NTU=UA/C_min
+epsilon=HX('counterflow',NTU,C_h,C_c,'epsilon')
+Q_dot=epsilon*C_min*(T_h_in-T_c_in)
+T_h_out=T_h_in-Q_dot/C_h
+T_c_out=T_c_in+Q_dot/C_c
+energy_residual=C_h*(T_h_in-T_h_out)-C_c*(T_c_out-T_c_in)
