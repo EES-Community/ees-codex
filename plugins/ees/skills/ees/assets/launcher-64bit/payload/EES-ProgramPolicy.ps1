@@ -1,6 +1,9 @@
 #Requires -Version 5.1
 
 Set-StrictMode -Version Latest
+if (-not ('EesMacro09.Parser' -as [type])) {
+    Add-Type -Path (Join-Path $PSScriptRoot 'EES-MacroPolicy.cs')
+}
 
 function Get-EesAllowedExtensions {
     param(
@@ -9,6 +12,17 @@ function Get-EesAllowedExtensions {
     )
 
     switch ($Directive.ToUpperInvariant()) {
+        'MACRO_ADDDIAGRAMPICTURE' { return @('.bmp', '.png', '.gif', '.tif', '.tiff', '.jpg', '.jpeg') }
+        'MACRO_SAVE' { return @('.ees', '.ees64') }
+        'MACRO_EXPORT' { return @('.txt', '.csv', '.dat', '.tab') }
+        'MACRO_EXPORTTEXT' { return @('.txt', '.csv', '.dat', '.tab') }
+        'MACRO_SAVEPLOT' { return @('.bmp', '.jpg', '.tif') }
+        'MACRO_SAVELOOKUP' { return @('.lkt', '.lkt64', '.txt', '.csv', '.dat', '.xlsx') }
+        'MACRO_SAVETABLE' { return @('.txt', '.csv', '.dat', '.tab', '.xlsx') }
+        'MACRO_SAVEARRAYS' { return @('.txt', '.csv', '.dat', '.tab') }
+        'MACRO_SAVEINTEGRAL' { return @('.txt', '.csv', '.dat', '.tab') }
+        'MACRO_SAVESOLUTION' { return @('.txt', '.csv', '.dat') }
+        'MACRO_SAVEVARINFO' { return @('.var') }
         'EXPORT' { return @('.txt', '.csv', '.dat', '.tab') }
         'EXPORTTEXT' { return @('.txt', '.csv', '.dat', '.tab') }
         'EXPORTPLOT' { return @('.bmp', '.jpg', '.tif', '.emf', '.wmf', '.gif', '.plt') }
@@ -55,6 +69,7 @@ function Assert-EesProgramPolicy {
     $outputNames = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
 
     foreach ($name in @($InputBindingNames)) {
+        if ($name -match '^(CON|PRN|AUX|NUL|COM[0-9]+|LPT[0-9]+)$') { throw "Reserved Windows device binding name: $name." }
         if ([string]::IsNullOrWhiteSpace($name) -or $name -cnotmatch $namePattern) {
             throw "Input binding names must use uppercase letters, digits, and underscores and start with a letter: '$name'."
         }
@@ -63,6 +78,7 @@ function Assert-EesProgramPolicy {
         }
     }
     foreach ($name in @($OutputBindingNames)) {
+        if ($name -match '^(CON|PRN|AUX|NUL|COM[0-9]+|LPT[0-9]+)$') { throw "Reserved Windows device binding name: $name." }
         if ([string]::IsNullOrWhiteSpace($name) -or $name -cnotmatch $namePattern) {
             throw "Output binding names must use uppercase letters, digits, and underscores and start with a letter: '$name'."
         }
@@ -78,8 +94,6 @@ function Assert-EesProgramPolicy {
         '$Load Incompressible'
     )
     $blockedDirectives = @(
-        'RUNMACROAFTER',
-        'RUNMACROBEFORE',
         'PYTHON',
         'INCLUDE',
         'DEFAULTDIRECTORY',
@@ -92,7 +106,8 @@ function Assert-EesProgramPolicy {
     $outputUses = New-Object System.Collections.Generic.List[object]
     $primaryUses = New-Object System.Collections.Generic.List[object]
     $usedNames = New-Object 'System.Collections.Generic.Dictionary[string,int]' ([System.StringComparer]::OrdinalIgnoreCase)
-    $lines = @($Text -split "`r?`n")
+    $macro = [EesMacro09.Parser]::Validate($Text)
+    $lines = @($macro.EquationText -split "`r?`n")
 
     for ($index = 0; $index -lt $lines.Count; $index++) {
         $line = [string]$lines[$index]
@@ -196,6 +211,17 @@ function Assert-EesProgramPolicy {
         }
     }
 
+    foreach ($use in $macro.Uses) {
+        if ($usedNames.ContainsKey($use.name)) { throw "Artifact binding $($use.name) must occur exactly once." }
+        $usedNames.Add($use.name, 1)
+        if ($use.input) {
+            if (-not $inputNames.Contains($use.name)) { throw "Undeclared macro input binding $($use.name)." }
+            $inputUses.Add($use)
+        } else {
+            if (-not $outputNames.Contains($use.name)) { throw "Undeclared macro output binding $($use.name)." }
+            $outputUses.Add($use)
+        }
+    }
     foreach ($name in $inputNames) {
         if (-not $usedNames.ContainsKey($name) -or $usedNames[$name] -ne 1) {
             throw "Input binding $name must appear exactly once in the EES program."
@@ -213,6 +239,9 @@ function Assert-EesProgramPolicy {
 
     return [pscustomobject][ordered]@{
         mode = 'Solve'
+        validated_program = $macro.ProgramText
+        inline_macro_blocks = $macro.BlockCount
+        inline_macro_commands = @($macro.Commands | Sort-Object -Unique)
         primary_output_use = if ($primaryUses.Count -eq 1) { $primaryUses[0] } else { $null }
         input_uses = @($inputUses | ForEach-Object { $_ })
         output_uses = @($outputUses | Where-Object { $_.name -ne 'OUTPUT_FILE' } | ForEach-Object { $_ })
