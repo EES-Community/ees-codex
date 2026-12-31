@@ -4,13 +4,13 @@ Read this reference only when an EES model must import a workspace data file or 
 
 ## Capability gate
 
-Use this workflow only when `Resolve-EES-LauncherCapabilities.ps1` reports `validated_artifact_manifest_capable=true` and the requested directive appears in the selected configuration's `artifact_input_directives` or `artifact_output_directives`. If not, keep the ordinary single text export, mention the available launcher update once, and do not weaken or bypass the installed launcher.
+Use this workflow only when `Resolve-EES-LauncherCapabilities.ps1` reports `validated_artifact_manifest_capable=true`. An equation directive must appear in the selected configuration's `artifact_input_directives` or `artifact_output_directives`. An inline macro file command instead requires `inline_macros_capable=true`, policy version 1 and its name in `inline_macro_commands`; follow [macros](macros.md). If the relevant capability is absent, keep the ordinary single text export, mention an available launcher update once, and do not weaken or bypass the installed launcher.
 
 The current launcher is Solve-only. Every run still requires `-OutputPath` and exactly one `{{OUTPUT_FILE}}` placeholder on `$Export` or `$ExportText`. An artifact manifest adds validated files; it does not replace the principal audit result.
 
 ## Manifest contract
 
-Create a version 1 JSON file inside the selected workspace. Each binding name must use uppercase letters, digits, and underscores, start with a letter, be unique, and appear exactly once in the EES source. Use paths relative to the workspace when practical.
+Create a version 1 JSON file inside the selected workspace. Each binding name must use uppercase letters, digits, and underscores, start with a letter, be unique, and appear exactly once across equation directives and inline macros. Reserved Windows device names are rejected. Use paths relative to the workspace when practical.
 
 ```json
 {
@@ -58,6 +58,14 @@ Then run:
 
 Read the structured status before opening any files. Confirm `status=success`, inspect any EES message, and verify the expected entries in `input_artifacts` and `output_artifacts`. For an image, inspect the actual rendered file rather than relying only on its nonzero length.
 
+## Macro file artifacts
+
+The same manifest contract applies to reviewed macro file commands. The placeholder must occupy the complete single-quoted filename argument. AddDiagramPicture accepts a declared raster input (BMP, PNG, GIF, TIF/TIFF or JPG/JPEG), with a matching signature and a 20 MiB limit. Save accepts a declared `.ees`/`.ees64` output; choose the selected edition's extension and require `native_document_output_capable=true`. SavePlot accepts BMP/JPG/TIF. SaveLookup/SaveTable accept their reviewed native or text formats; SaveArrays/SaveIntegral/SaveSolution produce reviewed text formats, and SaveVarInfo produces `.var`. Macro Export/ExportText use additional output bindings and explicit variable lists, with only /H /V /U /N flags. The principal `{{OUTPUT_FILE}}` remains on its equation directive.
+
+For a native Diagram example, use the bundled `examples/counterflow_diagram-artifacts.json` with `counterflow_diagram.txt` and `hx_marker.png`. It declares the picture input and native-document output separately. Native Save retains the program text and its staged paths; follow the [Diagram reopening and persistence checks](diagram-workflow.md) before distributing the file.
+
 ## Safety boundary
 
-`$Reference` is allowed when `thermodynamic_reference_directive_capable=true`; it changes a fluid's thermodynamic reference state and does not name a filesystem path. `$Python`, `$Include`, macro-running directives, `$DefaultDirectory`, `$LaTeXPDF`, and interactive `$Input` remain blocked. The exact `$Load` whitelist remains `$Load Component Library`, `$Load Mechanical`, `$Load NASA`, and `$Load Incompressible`.
+`$Reference` is allowed when `thermodynamic_reference_directive_capable=true`; it changes a fluid's thermodynamic reference state and does not name a filesystem path. `$Python`, `$Include`, external/named macro directives, `$DefaultDirectory`, `$LaTeXPDF`, and interactive `$Input` remain blocked. The exact `$Load` whitelist remains `$Load Component Library`, `$Load Mechanical`, `$Load NASA`, and `$Load Incompressible`.
+
+Controlled inline macros require the explicit capability and the [macro policy](macros.md). Diagram applications additionally require the [Diagram workflow](diagram-workflow.md). A principal export occurs before After macros; inspect their artifacts and native object state separately. Unknown commands and all indirect execution remain rejected.

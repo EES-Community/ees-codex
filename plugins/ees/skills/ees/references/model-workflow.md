@@ -100,4 +100,6 @@ K=K_Gradual_Expansion2(3,theta)
 
 Export the angle and the affected result in each run so the interpretation is auditable.
 
-Do not add `$Python`, `$Include`, macro-running, arbitrary paths, `$DefaultDirectory`, `$LaTeXPDF`, interactive `$Input`, or other actions rejected by the launcher. Validated imports and additional outputs are available only through the capability-gated artifact-manifest workflow. If the requested model requires another unsupported action, explain the limitation instead of weakening the launcher.
+Do not add `$Python`, `$Include`, external/named macros, arbitrary paths, `$DefaultDirectory`, `$LaTeXPDF`, interactive `$Input`, or other actions rejected by the launcher. Validated imports and additional outputs are available only through the capability-gated artifact-manifest workflow. If the requested model requires another unsupported action, explain the limitation instead of weakening the launcher.
+
+Controlled inline macros require the explicit capability and the [macro policy](macros.md). Diagram applications additionally require the [Diagram workflow](diagram-workflow.md). A principal export occurs before After macros; inspect their artifacts and native object state separately. Unknown commands and all indirect execution remain rejected.
